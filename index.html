@@ -2,10 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Shift Log</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weekly Staff Roster • Crafted by dzul art</title>
   <style>
+    /* Default: Dim (Teal-Slate Ops Palette) */
     :root {
+      --bg: #0b191c;
+      --card: #12262b;
+      --card-alt: #183238;
+      --border: #23474f;
+      --text: #e6f4f1;
+      --muted: #8fb3b8;
+      --accent: #14b8a6;
+      --accent-text: #04201e;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --purple: #c084fc;
+    }
+
+    /* Second option: Dark Mode */
+    body[data-theme="dark"] {
       --bg: #0f172a;
       --card: #1e293b;
       --card-alt: #263349;
@@ -13,685 +30,1035 @@
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #38bdf8;
+      --accent-text: #0f172a;
       --green: #4ade80;
       --amber: #fbbf24;
       --red: #f87171;
+      --purple: #c084fc;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 
     body {
       background: var(--bg);
       color: var(--text);
       padding: 14px;
-      max-width: 600px;
+      max-width: 1180px;
       margin: 0 auto;
       padding-bottom: 50px;
+      transition: background 0.2s, color 0.2s;
     }
 
     header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
     }
 
-    header h1 {
-      font-size: 1.3rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    header h1 { font-size: 1.25rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sub-caption { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+
+    .sync-pill {
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(20, 184, 166, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(20, 184, 166, 0.35);
     }
 
-    .month-select {
-      background: var(--card);
+    .ramadhan-pill {
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(192, 132, 252, 0.18);
+      color: var(--purple);
+      border: 1px solid rgba(192, 132, 252, 0.4);
+      display: none;
+    }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    select, input, button, a.btn-link {
+      background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 6px 10px;
       border-radius: 8px;
-      font-size: 0.9rem;
+      padding: 8px 11px;
+      font-size: 0.86rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
-    /* Form Card */
-    .card {
+    button, a.btn-link { cursor: pointer; font-weight: 600; transition: opacity 0.15s, background 0.15s; }
+    button:hover, a.btn-link:hover { background: var(--card-alt); }
+    button:active, a.btn-link:active { opacity: 0.8; }
+
+    .btn-accent { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .btn-accent:hover { background: var(--accent); opacity: 0.92; }
+    .btn-green { background: rgba(52, 211, 153, 0.18); color: var(--green); border-color: rgba(52, 211, 153, 0.4); }
+    .btn-amber { background: rgba(251, 191, 36, 0.18); color: var(--amber); border-color: rgba(251, 191, 36, 0.4); }
+    .btn-purple { background: rgba(192, 132, 252, 0.18); color: var(--purple); border-color: rgba(192, 132, 252, 0.4); }
+    .btn-danger { background: rgba(248, 113, 113, 0.15); color: var(--red); border-color: rgba(248, 113, 113, 0.35); }
+
+    .alert-box {
+      background: rgba(248, 113, 113, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: #fecaca;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      display: none;
+    }
+    .alert-box strong { color: var(--red); }
+
+    .ramadhan-banner {
+      background: rgba(192, 132, 252, 0.12);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      color: #f3e8ff;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .focus-card {
       background: var(--card);
-      border: 1px solid var(--border);
+      border: 1px solid var(--accent);
       border-radius: 12px;
       padding: 14px;
       margin-bottom: 16px;
+      display: none;
     }
 
-    .card-title {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--accent);
-      margin-bottom: 12px;
+    .focus-header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
-    .grid-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
+    .role-badge {
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      font-weight: 700;
     }
 
-    label {
-      display: block;
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
+    .role-hourly { background: rgba(251, 191, 36, 0.18); color: var(--amber); }
+    .role-perm { background: rgba(52, 211, 153, 0.16); color: var(--green); }
 
-    input, select {
-      width: 100%;
+    .pay-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
       background: var(--bg);
-      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+    }
+
+    .pay-box input { width: 85px; padding: 6px 8px; }
+    .pay-amount { color: var(--green); font-weight: 700; font-size: 1rem; }
+
+    .focus-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+    }
+
+    .focus-day {
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 9px 10px;
-      font-size: 0.95rem;
-    }
-
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 10px 0 12px;
-      font-size: 0.9rem;
-    }
-
-    .checkbox-row input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--accent);
-    }
-
-    .preview-bar {
-      background: var(--bg);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.85rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
-    .preview-bar span strong {
-      color: var(--green);
-    }
-
-    .btn-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    button {
-      border: none;
-      border-radius: 8px;
-      padding: 11px 14px;
-      font-size: 0.95rem;
-      font-weight: 600;
+      padding: 8px 10px;
       cursor: pointer;
-      transition: opacity 0.15s;
     }
 
-    button:active {
-      opacity: 0.8;
-    }
+    .focus-day .d-name { font-size: 0.75rem; color: var(--muted); }
+    .focus-day .d-val { font-weight: 700; margin-top: 3px; font-size: 0.92rem; }
+    .focus-day .d-hrs { font-size: 0.78rem; color: var(--green); margin-top: 2px; }
+    .focus-day .d-pay { font-size: 0.75rem; color: var(--amber); margin-top: 2px; }
 
-    .btn-primary {
-      background: var(--accent);
-      color: #0f172a;
-      flex: 1;
-    }
-
-    .btn-secondary {
-      background: var(--card-alt);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-danger {
-      background: rgba(248, 113, 113, 0.15);
-      color: var(--red);
-      border: 1px solid rgba(248, 113, 113, 0.3);
-    }
-
-    /* Table */
     .table-wrap {
       overflow-x: auto;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
-      white-space: nowrap;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; min-width: 820px; }
+    th, td { border: 1px solid var(--border); padding: 8px 7px; text-align: center; }
+    th { background: rgba(11, 25, 28, 0.65); color: var(--text); font-weight: 600; }
 
-    th {
-      text-align: left;
-      padding: 10px 8px;
+    .event-tag { display: block; font-size: 0.7rem; color: var(--amber); font-weight: 700; margin-bottom: 2px; text-transform: uppercase; }
+    .staff-col { text-align: left; font-weight: 600; background: var(--card); position: sticky; left: 0; z-index: 2; min-width: 145px; }
+    .total-col { background: rgba(11, 25, 28, 0.45); font-weight: 700; color: var(--green); min-width: 95px; }
+
+    td.editable { cursor: pointer; transition: background 0.12s; }
+    td.editable:hover { background: var(--card-alt); outline: 1px solid var(--accent); }
+
+    .st-off  { background: rgba(248, 113, 113, 0.14); color: var(--red); font-weight: 700; }
+    .st-rest { background: rgba(148, 163, 184, 0.14); color: var(--muted); font-weight: 700; }
+    .st-ccl  { background: rgba(251, 191, 36, 0.14); color: var(--amber); font-weight: 700; }
+    .st-x    { color: var(--muted); }
+    .st-time { color: var(--text); font-weight: 600; }
+    .st-ampm { color: var(--accent); font-weight: 700; }
+
+    .prog-row td { background: rgba(20, 184, 166, 0.08); color: var(--text); font-size: 0.74rem; line-height: 1.3; }
+    .section-title { font-size: 0.95rem; font-weight: 700; color: var(--accent); margin: 14px 0 8px; display: flex; justify-content: space-between; align-items: center; }
+    .conflict-cell { background: rgba(248, 113, 113, 0.28) !important; color: #fecaca !important; outline: 1px solid var(--red); }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; width: 100%; max-width: 420px; }
+    .modal h3 { font-size: 1rem; margin-bottom: 4px; color: var(--accent); }
+    .modal p { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
+    .preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .preset-grid button { font-size: 0.78rem; padding: 7px 4px; background: var(--bg); }
+    .modal-input { width: 100%; margin-bottom: 12px; font-size: 0.95rem; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    .footer-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-top: 10px; }
+
+    .credit-footer {
+      text-align: center;
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
       color: var(--muted);
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      border-bottom: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.4);
     }
+    .credit-footer strong { color: var(--accent); font-style: italic; }
 
-    td {
-      padding: 11px 8px;
-      border-bottom: 1px solid rgba(51, 65, 85, 0.5);
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    tr.shift-row {
-      cursor: pointer;
-    }
-
-    tr.shift-row:hover {
-      background: var(--card-alt);
-    }
-
-    .badge {
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 0.76rem;
-      font-weight: 600;
-    }
-
-    .badge-Morning { background: rgba(251, 191, 36, 0.18); color: var(--amber); }
-    .badge-Evening { background: rgba(56, 189, 248, 0.18); color: var(--accent); }
-    .badge-Adhoc   { background: rgba(168, 85, 247, 0.2);  color: #c084fc; }
-    .badge-ph      { background: rgba(248, 113, 113, 0.2); color: var(--red); margin-left: 4px; }
-
-    /* Summary Box (Matches your existing layout) */
-    .summary-card {
-      background: var(--card-alt);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      color: #0f172a;
       padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .summary-header {
-      color: var(--accent);
-      font-size: 1.05rem;
-      font-weight: 700;
+      border-radius: 12px;
       margin-bottom: 12px;
     }
 
-    .stat-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 5px 0;
-      font-size: 0.92rem;
-    }
-
-    .stat-row.divider {
-      border-top: 1px solid var(--border);
-      margin-top: 8px;
-      padding-top: 10px;
-    }
-
-    .stat-total {
-      color: var(--green);
-      font-weight: 700;
-      font-size: 1.05rem;
-    }
-
-    .ytd-footer {
-      text-align: center;
+    .qr-url {
+      word-break: break-all;
+      font-size: 0.76rem;
       color: var(--muted);
-      font-size: 0.8rem;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
+      background: var(--bg);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
     }
 
-    .backup-bar {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-    }
+    @page { size: landscape; margin: 8mm; }
 
-    .backup-bar button {
-      font-size: 0.8rem;
-      padding: 8px 12px;
-    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        font-size: 9pt !important;
+      }
 
-    .hint {
-      text-align: center;
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 8px;
+      .toolbar, .footer-bar, .modal-backdrop, .no-print, #focusCard {
+        display: none !important;
+      }
+
+      header {
+        background: #ffffff !important;
+        margin-bottom: 6px !important;
+        padding: 6px 0 !important;
+        border-radius: 0 !important;
+        border: none !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+      }
+
+      header h1 { font-size: 12pt !important; }
+
+      .table-wrap {
+        overflow: visible !important;
+        background: #ffffff !important;
+        border: 1px solid #94a3b8 !important;
+        border-radius: 6px !important;
+        margin-bottom: 8px !important;
+        break-inside: avoid;
+      }
+
+      table { min-width: 0 !important; width: 100% !important; font-size: 7.5pt !important; }
+      th, td { padding: 3px 4px !important; border: 1px solid #cbd5e1 !important; color: #111827 !important; background: #ffffff !important; }
+      th { background: #f1f5f9 !important; font-weight: 700 !important; }
+      .staff-col { position: static !important; background: #f8fafc !important; min-width: 90px !important; }
+      .total-col { background: #f8fafc !important; min-width: 58px !important; }
+      .section-title { font-size: 9pt !important; margin: 6px 0 4px !important; color: #0f172a !important; }
+      .credit-footer { margin-top: 8px !important; padding-top: 6px !important; font-size: 8pt !important; color: #334155 !important; }
     }
   </style>
 </head>
-<body>
+<body data-theme="dim">
 
   <header>
-    <h1>📅 Shift Log</h1>
-    <select id="monthFilter" class="month-select"></select>
+    <div>
+      <h1>
+        📋 Weekly Staff Roster
+        <span class="sync-pill no-print" id="syncStatus">Local Mode</span>
+        <span class="ramadhan-pill" id="ramadhanBadge">🌙 Ramadhan Mode</span>
+      </h1>
+      <div class="sub-caption">Live Team Schedule • Duty Officer & Hourly Pay Tracker</div>
+    </div>
+    <div class="toolbar">
+      <select id="staffFilter" onchange="render()"></select>
+      <select id="themeSelect" onchange="setTheme(this.value)" title="Choose Theme">
+        <option value="dim">🌘 Dim Mode (Default)</option>
+        <option value="dark">🌑 Dark Mode</option>
+      </select>
+      <a class="btn-link" href="./roster" title="Open Shift Log">🕒 Shift Log</a>
+      <button type="button" onclick="openQrModal()">📱 QR Code</button>
+      <button type="button" onclick="window.print()">🖨️ Print PDF</button>
+      <button type="button" class="btn-purple" onclick="toggleRamadhanMode()">🌙 Ramadhan</button>
+      <button type="button" onclick="pullFromCloud()">🔄 Pull Cloud</button>
+      <button type="button" onclick="addStaffPrompt()">+ Staff</button>
+      <button type="button" class="btn-accent" onclick="cloneNextWeek()">Next Week →</button>
+    </div>
   </header>
 
-  <!-- Add / Edit Shift Form -->
-  <div class="card">
-    <div class="card-title">
-      <span id="formTitle">➕ Add New Shift</span>
-      <span id="dayDisplay" style="color: var(--muted); font-weight: 400;"></span>
-    </div>
-
-    <input type="hidden" id="editId" value="" />
-
-    <div class="grid-2">
-      <div>
-        <label for="shiftDate">Date</label>
-        <input type="date" id="shiftDate" required />
-      </div>
-      <div>
-        <label for="shiftType">Shift Type</label>
-        <select id="shiftType">
-          <option value="Morning">Morning</option>
-          <option value="Evening">Evening</option>
-          <option value="Adhoc" selected>Adhoc</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="grid-3">
-      <div>
-        <label for="startTime">Start</label>
-        <input type="time" id="startTime" value="07:00" required />
-      </div>
-      <div>
-        <label for="endTime">End</label>
-        <input type="time" id="endTime" value="14:00" required />
-      </div>
-      <div>
-        <label for="otHours">OT Hours</label>
-        <input type="number" id="otHours" step="0.25" min="0" value="0" />
-      </div>
-    </div>
-
-    <div class="checkbox-row">
-      <input type="checkbox" id="isPH" />
-      <label for="isPH" style="margin:0; text-transform:none; font-size:0.9rem; color:var(--text);">Public Holiday Shift</label>
-    </div>
-
-    <div class="preview-bar">
-      <span>Base Duration: <strong id="calcBase">7.00 h</strong></span>
-      <span>Total: <strong id="calcTotal">7.00 h</strong></span>
-    </div>
-
-    <div class="btn-row">
-      <button type="button" class="btn-primary" id="saveBtn" onclick="saveShift()">Save Shift</button>
-      <button type="button" class="btn-secondary" id="cancelBtn" style="display:none;" onclick="resetForm()">Cancel</button>
-      <button type="button" class="btn-danger" id="deleteBtn" style="display:none;" onclick="deleteShift()">Delete</button>
-    </div>
+  <div id="ramadhanBanner" class="ramadhan-banner">
+    <strong>🌙 Ramadhan Night & Suhoor Planning Active:</strong> Overnight ranges (such as <code>9PM-4AM</code> or <code>10PM-6AM</code>) are calculated across midnight automatically, and any hours between <strong>04:30 – 07:00</strong> use the <strong>$12/hr</strong> rate for hourly staff.
   </div>
 
-  <p class="hint">Tap any shift row below to edit or delete</p>
+  <div id="conflictBanner" class="alert-box"></div>
+  <div id="focusCard" class="focus-card"></div>
 
-  <!-- Shift Table -->
   <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Day</th>
-          <th>Shift</th>
-          <th>Start</th>
-          <th>End</th>
-          <th>Hrs</th>
-        </tr>
-      </thead>
-      <tbody id="shiftTableBody"></tbody>
-    </table>
+    <table id="rosterTable"></table>
   </div>
 
-  <!-- Summary Card -->
-  <div class="summary-card" id="summaryCard"></div>
+  <div class="section-title">
+    <span>🛡️ Duty Officer Schedule (Tap cell to assign)</span>
+    <span class="no-print" style="font-size:0.76rem; color:var(--muted); font-weight:400;">Auto-checks OFF/REST conflicts</span>
+  </div>
+  <div class="table-wrap">
+    <table id="doTable"></table>
+  </div>
 
-  <!-- Backup / Restore -->
-  <div class="backup-bar">
-    <button type="button" class="btn-secondary" onclick="exportBackup()">⬇️ Backup JSON</button>
-    <button type="button" class="btn-secondary" onclick="document.getElementById('importFile').click()">⬆️ Restore JSON</button>
-    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+  <div class="footer-bar">
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" onclick="exportJSON()">⬇️ Export JSON</button>
+      <button type="button" onclick="document.getElementById('importFile').click()">⬆️ Import JSON</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+    </div>
+    <button type="button" class="btn-danger" onclick="resetDefault()">Reset Sample Week</button>
+  </div>
+
+  <footer class="credit-footer">
+    Weekly Staff Roster System • Crafted by <strong>dzul art</strong>
+  </footer>
+
+  <!-- Edit Shift / Cell Modal -->
+  <div class="modal-backdrop" id="editModal" onclick="closeModalOnBg(event, 'editModal')">
+    <div class="modal">
+      <h3 id="modalTitle">Edit Shift</h3>
+      <p id="modalSub"></p>
+      <div class="preset-grid" id="presetButtons"></div>
+      <input type="text" id="modalInput" class="modal-input" placeholder="e.g. 9AM-4PM, 9PM-4AM, OFF, REST" />
+      <div class="modal-actions">
+        <button type="button" onclick="closeModal('editModal')">Cancel</button>
+        <button type="button" class="btn-accent" onclick="saveModal()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Code Share Modal -->
+  <div class="modal-backdrop" id="qrModal" onclick="closeModalOnBg(event, 'qrModal')">
+    <div class="modal">
+      <h3>📱 Team Schedule QR Code</h3>
+      <p>Scan with a phone camera to view the schedule anytime without scrolling group chats.</p>
+      <div class="qr-box">
+        <img id="qrImage" alt="Schedule QR Code" width="190" height="190" />
+        <span style="font-size:0.78rem; font-weight:700;">Scan to Open Roster</span>
+      </div>
+      <div class="qr-url" id="qrUrlText"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-green" onclick="copyPageLink()">🔗 Copy Link</button>
+        <button type="button" class="btn-accent" onclick="closeModal('qrModal')">Done</button>
+      </div>
+    </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'dzul_shift_log_v1';
+    const WORKER_URL = "https://schedule.dzul1234.workers.dev";
+    const STORAGE_KEY = "staff_roster_planner_v3";
+    const RATE_KEY = "staff_hourly_rates_v2";
+    const SHIFT_LOG_KEY = "dzul_shift_log_v1";
+    const RAMADHAN_KEY = "ramadhan_mode_v1";
+    const THEME_KEY = "roster_theme_v2";
 
-    // Pre-loaded with your existing November 2026 shifts
-    const INITIAL_SHIFTS = [
-      { id: '1',  date: '2026-11-01', type: 'Evening', start: '17:30', end: '22:30', ot: 0, ph: false },
-      { id: '2',  date: '2026-11-08', type: 'Evening', start: '17:30', end: '22:30', ot: 0, ph: false },
-      { id: '3',  date: '2026-11-10', type: 'Evening', start: '17:00', end: '22:30', ot: 0, ph: false },
-      { id: '4',  date: '2026-11-11', type: 'Evening', start: '17:00', end: '22:00', ot: 0, ph: false },
-      { id: '5',  date: '2026-11-14', type: 'Adhoc',   start: '11:00', end: '18:00', ot: 0, ph: false },
-      { id: '6',  date: '2026-11-15', type: 'Adhoc',   start: '07:00', end: '13:00', ot: 0, ph: false },
-      { id: '7',  date: '2026-11-19', type: 'Adhoc',   start: '12:00', end: '22:00', ot: 0, ph: false },
-      { id: '8',  date: '2026-11-20', type: 'Adhoc',   start: '12:00', end: '18:00', ot: 0, ph: false },
-      { id: '9',  date: '2026-11-22', type: 'Evening', start: '17:30', end: '22:30', ot: 0, ph: false },
-      { id: '10', date: '2026-11-24', type: 'Adhoc',   start: '07:45', end: '14:30', ot: 0, ph: false },
-      { id: '11', date: '2026-11-25', type: 'Adhoc',   start: '12:00', end: '18:00', ot: 0, ph: false },
-      { id: '12', date: '2026-11-27', type: 'Morning', start: '09:00', end: '16:00', ot: 0, ph: false },
-      { id: '13', date: '2026-11-29', type: 'Adhoc',   start: '07:00', end: '14:00', ot: 0, ph: false }
+    const HOURLY_STAFF_NAMES = [
+      "abang zul",
+      "bakhtiar",
+      "aqil",
+      "syawal",
+      "ammar",
+      "sheikh"
     ];
 
-    let shifts = JSON.parse(localStorage.getItem(STORAGE_KEY)) || INITIAL_SHIFTS;
+    const DEFAULT_HOURLY_RATE = 10;
+    const DAWN_WINDOW_RATE = 12; // 04:30 to 07:00
 
-    function persist() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(shifts));
-    }
-
-    function calcHours(start, end) {
-      if (!start || !end) return 0;
-      const [sh, sm] = start.split(':').map(Number);
-      const [eh, em] = end.split(':').map(Number);
-      let mins = (eh * 60 + em) - (sh * 60 + sm);
-      if (mins < 0) mins += 24 * 60; // handles overnight shifts
-      return +(mins / 60).toFixed(2);
-    }
-
-    function formatDisplayDate(isoDate) {
-      const [y, m, d] = isoDate.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-      return `${String(d).padStart(2, '0')} ${months[m - 1]} ${y}`;
-    }
-
-    function getDayName(isoDate) {
-      if (!isoDate) return '';
-      const [y, m, d] = isoDate.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-      return days[dt.getDay()];
-    }
-
-    function updatePreview() {
-      const dateVal = document.getElementById('shiftDate').value;
-      document.getElementById('dayDisplay').textContent = dateVal ? getDayName(dateVal) : '';
-
-      const base = calcHours(
-        document.getElementById('startTime').value,
-        document.getElementById('endTime').value
-      );
-      const ot = parseFloat(document.getElementById('otHours').value) || 0;
-      document.getElementById('calcBase').textContent = `${base.toFixed(2)} h`;
-      document.getElementById('calcTotal').textContent = `${(base + ot).toFixed(2)} h`;
-    }
-
-    // Auto-fill typical times when changing Shift Type (only when adding new shift)
-    document.getElementById('shiftType').addEventListener('change', (e) => {
-      if (document.getElementById('editId').value) return;
-      if (e.target.value === 'Morning') {
-        document.getElementById('startTime').value = '09:00';
-        document.getElementById('endTime').value = '16:00';
-      } else if (e.target.value === 'Evening') {
-        document.getElementById('startTime').value = '17:30';
-        document.getElementById('endTime').value = '22:30';
+    const DEFAULT_DATA = {
+      year: 2026,
+      days: [
+        { date: "11/30", day: "Monday",    short: "MON", event: "FITRAH meeting",   prog: "U.KZ: WHOLE L2 (LAST)" },
+        { date: "12/1",  day: "Tuesday",   short: "TUE", event: "perdaus camp",     prog: "UAD:WHOLE L1 D/S" },
+        { date: "12/2",  day: "Wednesday", short: "WED", event: "perdaus camp",     prog: "SELAWAT MUSLIMAH:L1 D/S, U.HADI:MPH" },
+        { date: "12/3",  day: "Thursday",  short: "THUR",event: "perdaus camp",     prog: "UAR: MPH, Y&T:MPH" },
+        { date: "12/4",  day: "Friday",    short: "FRI", event: "",                 prog: "U.KZ:MPH" },
+        { date: "12/5",  day: "Saturday",  short: "SAT", event: "CONVERTS CHIT CHAT", prog: "TAJWID & ARAB:L1 D/S, U.HAKIIM:MPH" },
+        { date: "12/6",  day: "Sunday",    short: "SUN", event: "NACLI",            prog: "U.HAZIQ:MPH" }
+      ],
+      staff: [
+        { name: "Riduan (DO)",     shifts: ["OFF", "AM", "AM", "PM", "PM", "REST", "AM"] },
+        { name: "Rafi (DO)",       shifts: ["PM", "OFF", "CCL", "CCL", "CCL", "REST", "PM"] },
+        { name: "Mohmad",          shifts: ["AM", "PM", "PM", "OFF", "AM", "AM", "REST"] },
+        { name: "Takzim",          shifts: ["OFF", "", "", "", "AM", "PM", ""] },
+        { name: "Salaam",          shifts: ["130PM-1030PM", "REST", "130PM-1030PM", "130PM-1030PM", "130PM-1030PM", "130PM-1030PM", "130PM-1030PM"] },
+        { name: "Abbas",           shifts: ["8am - 5pm", "8am - 5pm", "8am - 5pm", "8am - 5pm", "8am - 5pm", "8am - 5pm", "REST"] },
+        { name: "Jamil",           shifts: ["8am - 5pm", "8am - 5pm", "8am - 5pm", "8am - 5pm", "8am - 5pm", "8am - 5pm", "REST"] },
+        { name: "Sheikh",          shifts: ["X", "1130AM-530PM", "OFF", "9AM-2PM", "9AM-4PM", "X", "OFF"] },
+        { name: "Ad-Hoc cleaners", shifts: ["", "", "", "", "", "", "2 PAX (CLEANING)"] },
+        { name: "Ammar",           shifts: ["530PM-1030PM", "530PM-1030PM", "X", "530PM-1030PM", "9AM - 4PM", "4PM-1030PM", "X"] },
+        { name: "Syawal",          shifts: ["530PM - 1030PM", "530PM - 1030PM", "", "530PM - 1030PM", "", "9AM - 4PM", ""] },
+        { name: "Aqil",            shifts: ["11AM-5PM", "9AM-3PM", "9AM - 4PM", "", "X", "X", "X"] },
+        { name: "Bakhtiar",        shifts: ["", "", "530PM - 1030PM", "", "530PM - 1030PM", "", "9AM-4PM"] },
+        { name: "Abang Zul",       shifts: ["", "", "", "8AM-5PM", "9AM-4PM", "", "5PM - 1030PM"] }
+      ],
+      dutyOfficer: {
+        AM: ["Mohmad", "Riduan", "Riduan", "-", "TAKZIM", "Mohmad", "Riduan"],
+        PM: ["Rafi", "Mohmad", "Mohmad", "Riduan", "Riduan", "TAKZIM", "RAFI"]
       }
-      updatePreview();
-    });
+    };
 
-    ['shiftDate', 'startTime', 'endTime', 'otHours'].forEach(id => {
-      document.getElementById(id).addEventListener('input', updatePreview);
-    });
+    function isHourlyStaff(name) {
+      const lower = (name || "").trim().toLowerCase();
+      return HOURLY_STAFF_NAMES.some(h => lower === h || lower.startsWith(h + " "));
+    }
 
-    function saveShift() {
-      const editId = document.getElementById('editId').value;
-      const date = document.getElementById('shiftDate').value;
-      const type = document.getElementById('shiftType').value;
-      const start = document.getElementById('startTime').value;
-      const end = document.getElementById('endTime').value;
-      const ot = parseFloat(document.getElementById('otHours').value) || 0;
-      const ph = document.getElementById('isPH').checked;
+    function getSortedStaffIndices() {
+      return roster.staff
+        .map((person, idx) => ({ person, idx }))
+        .sort((a, b) => a.person.name.localeCompare(b.person.name, undefined, { sensitivity: "base" }));
+    }
 
-      if (!date || !start || !end) {
-        alert('Please fill in Date, Start time, and End time.');
+    let roster = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(DEFAULT_DATA);
+    let hourlyRates = JSON.parse(localStorage.getItem(RATE_KEY)) || {};
+    let ramadhanMode = localStorage.getItem(RAMADHAN_KEY) === "true";
+    let activeEdit = null;
+
+    function setTheme(themeName) {
+      const valid = ["dim", "dark"].includes(themeName) ? themeName : "dim";
+      document.body.setAttribute("data-theme", valid);
+      localStorage.setItem(THEME_KEY, valid);
+      const sel = document.getElementById("themeSelect");
+      if (sel) sel.value = valid;
+    }
+
+    function openQrModal() {
+      const shareUrl = window.location.href;
+      document.getElementById("qrUrlText").textContent = shareUrl;
+      document.getElementById("qrImage").src =
+        `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=${encodeURIComponent(shareUrl)}`;
+      document.getElementById("qrModal").style.display = "flex";
+    }
+
+    function copyPageLink() {
+      navigator.clipboard.writeText(window.location.href).then(() => alert("Roster link copied!"));
+    }
+
+    function getStaffRate(name) {
+      if (!isHourlyStaff(name)) return 0;
+      const saved = parseFloat(hourlyRates[name]);
+      return Number.isFinite(saved) && saved >= 0 ? saved : DEFAULT_HOURLY_RATE;
+    }
+
+    function getWeekId() {
+      const [m, d] = roster.days[0].date.split("/").map(Number);
+      const yr = roster.year || 2026;
+      return `${yr}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    }
+
+    function setSyncPill(text, isLive = false) {
+      const el = document.getElementById("syncStatus");
+      el.textContent = text;
+      el.style.color = isLive ? "var(--green)" : "var(--accent)";
+    }
+
+    function applyRamadhanUI() {
+      document.getElementById("ramadhanBadge").style.display = ramadhanMode ? "inline-block" : "none";
+      document.getElementById("ramadhanBanner").style.display = ramadhanMode ? "block" : "none";
+    }
+
+    function toggleRamadhanMode() {
+      ramadhanMode = !ramadhanMode;
+      localStorage.setItem(RAMADHAN_KEY, String(ramadhanMode));
+      applyRamadhanUI();
+    }
+
+    async function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
+      localStorage.setItem(RATE_KEY, JSON.stringify(hourlyRates));
+
+      if (!WORKER_URL) {
+        setSyncPill("Local Mode");
         return;
       }
 
-      // Error prevention: warn if date already exists when adding a new entry
-      const duplicate = shifts.find(s => s.date === date && s.id !== editId);
-      if (duplicate) {
-        const proceed = confirm(`A ${duplicate.type} shift (${duplicate.start}–${duplicate.end}) is already logged on ${formatDisplayDate(date)}. Do you still want to add another shift on this date?`);
-        if (!proceed) return;
+      try {
+        setSyncPill("Syncing...");
+        const res = await fetch(`${WORKER_URL}/api/roster`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ week_id: getWeekId(), data: roster })
+        });
+        if (!res.ok) throw new Error("Sync failed");
+        setSyncPill("Supabase Live ✓", true);
+      } catch {
+        setSyncPill("Offline (Saved Locally)");
+      }
+    }
+
+    async function pullFromCloud() {
+      if (!WORKER_URL) {
+        alert("Add your Cloudflare Worker URL in WORKER_URL first to enable cloud sync.");
+        return;
+      }
+      try {
+        setSyncPill("Pulling...");
+        const res = await fetch(`${WORKER_URL}/api/roster?week=${encodeURIComponent(getWeekId())}`);
+        const row = await res.json();
+        if (row && row.data) {
+          roster = row.data;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
+          setSyncPill("Supabase Live ✓", true);
+          render();
+        } else {
+          setSyncPill("Supabase Connected (No Row Yet)", true);
+        }
+      } catch {
+        setSyncPill("Pull Failed");
+      }
+    }
+
+    function parseShiftRange(text) {
+      if (!text) return null;
+      const clean = text.trim().toUpperCase();
+      if (["OFF", "REST", "CCL", "X", "-", ""].includes(clean)) return null;
+
+      const match = clean.match(/^(\d{1,4})(?::(\d{2}))?\s*(AM|PM)?\s*-\s*(\d{1,4})(?::(\d{2}))?\s*(AM|PM)?$/);
+      if (!match) return null;
+
+      function toParts(numStr, minStr, meridiem) {
+        let h = 0, m = 0;
+        if (minStr !== undefined) {
+          h = parseInt(numStr, 10);
+          m = parseInt(minStr, 10);
+        } else if (numStr.length <= 2) {
+          h = parseInt(numStr, 10);
+          m = 0;
+        } else {
+          h = parseInt(numStr.slice(0, -2), 10);
+          m = parseInt(numStr.slice(-2), 10);
+        }
+        if (meridiem === "PM" && h < 12) h += 12;
+        if (meridiem === "AM" && h === 12) h = 0;
+        return { h, m, totalMins: h * 60 + m };
       }
 
-      if (editId) {
-        const idx = shifts.findIndex(s => s.id === editId);
-        if (idx > -1) shifts[idx] = { id: editId, date, type, start, end, ot, ph };
+      const s = toParts(match[1], match[2], match[3]);
+      const e = toParts(match[4], match[5], match[6]);
+      let endMins = e.totalMins;
+      if (endMins < s.totalMins) endMins += 24 * 60;
+
+      const totalMins = endMins - s.totalMins;
+      const hours = +(totalMins / 60).toFixed(2);
+
+      const dawnStart = 4 * 60 + 30;
+      const dawnEnd = 7 * 60;
+      let dawnMins = 0;
+      for (let m = s.totalMins; m < endMins; m++) {
+        const mod = m % 1440;
+        if (mod >= dawnStart && mod < dawnEnd) dawnMins++;
+      }
+
+      const dawnHours = +(dawnMins / 60).toFixed(2);
+      const normalHours = +((totalMins - dawnMins) / 60).toFixed(2);
+
+      const startHHMM = `${String(s.h).padStart(2, "0")}:${String(s.m).padStart(2, "0")}`;
+      const endHHMM = `${String(e.h).padStart(2, "0")}:${String(e.m).padStart(2, "0")}`;
+      const shiftType = s.h < 12 ? "Morning" : (s.h >= 17 ? "Evening" : "Adhoc");
+
+      return { startHHMM, endHHMM, hours, normalHours, dawnHours, shiftType };
+    }
+
+    function calcShiftPay(shiftText, staffName, baseRate) {
+      if (!isHourlyStaff(staffName)) return 0;
+      const parsed = parseShiftRange(shiftText);
+      if (!parsed) return 0;
+      return +(parsed.normalHours * baseRate + parsed.dawnHours * DAWN_WINDOW_RATE).toFixed(2);
+    }
+
+    function parseHours(text) {
+      const parsed = parseShiftRange(text);
+      return parsed ? parsed.hours : 0;
+    }
+
+    function toIsoDate(mdStr, year = 2026) {
+      const [m, d] = mdStr.split("/").map(Number);
+      return `${year}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    }
+
+    function getCellClass(val) {
+      const v = (val || "").trim().toUpperCase();
+      if (v === "OFF") return "st-off";
+      if (v === "REST") return "st-rest";
+      if (v === "CCL") return "st-ccl";
+      if (v === "X" || v === "-") return "st-x";
+      if (v === "AM" || v === "PM") return "st-ampm";
+      if (v) return "st-time";
+      return "";
+    }
+
+    function populateFilter() {
+      const sel = document.getElementById("staffFilter");
+      const prev = sel.value;
+      const sorted = getSortedStaffIndices();
+      sel.innerHTML = `<option value="ALL">👥 All Staff (A–Z)</option>` +
+        sorted.map(({ person, idx }) => `<option value="${idx}">${person.name}</option>`).join("");
+      if (prev === "ALL" || roster.staff[prev]) sel.value = prev;
+    }
+
+    function checkConflicts() {
+      const conflicts = [];
+      ["AM", "PM"].forEach(slot => {
+        roster.dutyOfficer[slot].forEach((officer, dayIdx) => {
+          const cleanOfficer = (officer || "").trim().toLowerCase();
+          if (!cleanOfficer || cleanOfficer === "-") return;
+
+          const staffMember = roster.staff.find(s => s.name.toLowerCase().startsWith(cleanOfficer));
+          if (staffMember) {
+            const status = (staffMember.shifts[dayIdx] || "").trim().toUpperCase();
+            if (["OFF", "REST", "CCL", "X"].includes(status)) {
+              conflicts.push({
+                slot,
+                dayIdx,
+                msg: `${roster.days[dayIdx].day} (${roster.days[dayIdx].date}): ${officer} is ${slot} Duty Officer, but marked "${status}".`
+              });
+            }
+          }
+        });
+      });
+
+      const banner = document.getElementById("conflictBanner");
+      if (conflicts.length > 0) {
+        banner.style.display = "block";
+        banner.innerHTML = `<strong>⚠️ Roster Conflict Detected:</strong><br>` + conflicts.map(c => `• ${c.msg}`).join("<br>");
       } else {
-        shifts.push({ id: Date.now().toString(), date, type, start, end, ot, ph });
+        banner.style.display = "none";
+      }
+      return conflicts;
+    }
+
+    function renderFocusCard(staffIdx) {
+      const card = document.getElementById("focusCard");
+      if (staffIdx === "ALL" || !roster.staff[staffIdx]) {
+        card.style.display = "none";
+        return;
       }
 
-      shifts.sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
-      persist();
-      populateMonthFilter(date.slice(0, 7));
-      resetForm();
-      render();
-    }
+      const person = roster.staff[staffIdx];
+      const hourly = isHourlyStaff(person.name);
+      const rate = getStaffRate(person.name);
 
-    function editShift(id) {
-      const s = shifts.find(item => item.id === id);
-      if (!s) return;
+      let totalHrs = 0;
+      let totalPay = 0;
+      let workingDays = 0;
 
-      document.getElementById('editId').value = s.id;
-      document.getElementById('shiftDate').value = s.date;
-      document.getElementById('shiftType').value = s.type;
-      document.getElementById('startTime').value = s.start;
-      document.getElementById('endTime').value = s.end;
-      document.getElementById('otHours').value = s.ot;
-      document.getElementById('isPH').checked = s.ph;
+      const cardsHtml = roster.days.map((d, i) => {
+        const val = person.shifts[i] || "—";
+        const hrs = parseHours(person.shifts[i]);
+        const dayPay = calcShiftPay(person.shifts[i], person.name, rate);
+        if (hrs > 0 || ["AM", "PM"].includes(val.toUpperCase())) workingDays++;
+        totalHrs += hrs;
+        totalPay += dayPay;
+        return `
+          <div class="focus-day" onclick="openModal('staff', ${staffIdx}, ${i})">
+            <div class="d-name">${d.short} ${d.date}</div>
+            <div class="d-val">${val}</div>
+            <div class="d-hrs">${hrs > 0 ? hrs.toFixed(2) + " hrs" : "&nbsp;"}</div>
+            <div class="d-pay">${hourly && dayPay > 0 ? "$" + dayPay.toFixed(2) : "&nbsp;"}</div>
+          </div>
+        `;
+      }).join("");
 
-      document.getElementById('formTitle').textContent = '✏️ Edit Shift';
-      document.getElementById('saveBtn').textContent = 'Update Shift';
-      document.getElementById('cancelBtn').style.display = 'inline-block';
-      document.getElementById('deleteBtn').style.display = 'inline-block';
+      const badgeHtml = hourly
+        ? `<span class="role-badge role-hourly">Hourly ($${rate}/hr · $12/hr 4:30–7am)</span>`
+        : `<span class="role-badge role-perm">Permanent Staff</span>`;
 
-      updatePreview();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+      const paySectionHtml = hourly ? `
+        <div class="pay-box">
+          <label for="rateInput">Standard Rate ($/hr):</label>
+          <input type="number" id="rateInput" step="0.5" min="0" />
+          <span style="color:var(--muted); font-size:0.82rem;">4:30am–7:00am = <strong>$12/hr</strong></span>
+          <span>Est. Weekly Pay: <span class="pay-amount" id="estPayDisplay">$${totalPay.toFixed(2)}</span></span>
+        </div>
+      ` : "";
 
-    function deleteShift() {
-      const editId = document.getElementById('editId').value;
-      if (!editId) return;
-      if (!confirm('Delete this shift entry?')) return;
+      card.style.display = "block";
+      card.innerHTML = `
+        <div class="focus-header">
+          <div>
+            <strong style="color:var(--accent); font-size:1.05rem;">${person.name}</strong>
+            ${badgeHtml}
+            <span style="color:var(--muted); font-size:0.85rem; margin-left:8px;">${workingDays} days · ${totalHrs.toFixed(2)} hrs</span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-amber" onclick="sendShiftsToLog(${staffIdx})">🚀 Send Shifts to Log</button>
+            <button type="button" class="btn-green" onclick="copyStaffText(${staffIdx})">📋 Copy WhatsApp</button>
+          </div>
+        </div>
+        ${paySectionHtml}
+        <div class="focus-grid">${cardsHtml}</div>
+      `;
 
-      shifts = shifts.filter(s => s.id !== editId);
-      persist();
-      populateMonthFilter();
-      resetForm();
-      render();
-    }
-
-    function resetForm() {
-      document.getElementById('editId').value = '';
-      const today = new Date().toISOString().split('T')[0];
-      document.getElementById('shiftDate').value = today;
-      document.getElementById('shiftType').value = 'Adhoc';
-      document.getElementById('startTime').value = '07:00';
-      document.getElementById('endTime').value = '14:00';
-      document.getElementById('otHours').value = '0';
-      document.getElementById('isPH').checked = false;
-
-      document.getElementById('formTitle').textContent = '➕ Add New Shift';
-      document.getElementById('saveBtn').textContent = 'Save Shift';
-      document.getElementById('cancelBtn').style.display = 'none';
-      document.getElementById('deleteBtn').style.display = 'none';
-
-      updatePreview();
-    }
-
-    function populateMonthFilter(preferMonth) {
-      const select = document.getElementById('monthFilter');
-      const current = preferMonth || select.value;
-      const monthsSet = new Set(shifts.map(s => s.date.slice(0, 7)));
-      monthsSet.add(new Date().toISOString().slice(0, 7));
-
-      const sortedMonths = Array.from(monthsSet).sort().reverse();
-      const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-
-      select.innerHTML = sortedMonths.map(ym => {
-        const [y, m] = ym.split('-');
-        return `<option value="${ym}">${monthNames[parseInt(m, 10) - 1]} ${y}</option>`;
-      }).join('') + `<option value="ALL">All Months</option>`;
-
-      if (current && (sortedMonths.includes(current) || current === 'ALL')) {
-        select.value = current;
+      const rateInput = document.getElementById("rateInput");
+      if (rateInput) {
+        rateInput.value = rate;
+        rateInput.addEventListener("input", (e) => updateRate(person.name, e.target.value));
       }
     }
 
-    document.getElementById('monthFilter').addEventListener('change', render);
-
-    function render() {
-      const filter = document.getElementById('monthFilter').value;
-      const filtered = filter === 'ALL'
-        ? shifts
-        : shifts.filter(s => s.date.startsWith(filter));
-
-      const tbody = document.getElementById('shiftTableBody');
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:20px;">No shifts logged for this period.</td></tr>`;
-      } else {
-        tbody.innerHTML = filtered.map(s => {
-          const base = calcHours(s.start, s.end);
-          const total = base + (s.ot || 0);
-          return `
-            <tr class="shift-row" onclick="editShift('${s.id}')">
-              <td>${formatDisplayDate(s.date)}</td>
-              <td style="color:var(--muted)">${getDayName(s.date).slice(0, 3)}</td>
-              <td>
-                <span class="badge badge-${s.type}">${s.type}</span>
-                ${s.ph ? '<span class="badge badge-ph">PH</span>' : ''}
-              </td>
-              <td>${s.start}</td>
-              <td>${s.end}</td>
-              <td style="font-weight:600; color:var(--green)">${total.toFixed(2)}</td>
-            </tr>
-          `;
-        }).join('');
+    function updateRate(staffName, val) {
+      const num = parseFloat(val);
+      const safeRate = Number.isFinite(num) && num >= 0 ? num : DEFAULT_HOURLY_RATE;
+      hourlyRates[staffName] = safeRate;
+      localStorage.setItem(RATE_KEY, JSON.stringify(hourlyRates));
+      const idx = document.getElementById("staffFilter").value;
+      if (idx !== "ALL" && roster.staff[idx]) {
+        const pay = roster.staff[idx].shifts.reduce((sum, s) => sum + calcShiftPay(s, staffName, safeRate), 0);
+        document.getElementById("estPayDisplay").textContent = `$${pay.toFixed(2)}`;
+        render();
       }
+    }
 
-      // Compute Summary Stats
-      const uniqueDays = new Set(filtered.map(s => s.date)).size;
-      const stats = { Morning: { count: 0, hrs: 0 }, Evening: { count: 0, hrs: 0 }, Adhoc: { count: 0, hrs: 0 } };
-      let totalBase = 0;
-      let totalOT = 0;
-      let phCount = 0;
+    async function sendShiftsToLog(staffIdx) {
+      const person = roster.staff[staffIdx];
+      const rate = getStaffRate(person.name);
+      const yr = roster.year || 2026;
 
-      filtered.forEach(s => {
-        const base = calcHours(s.start, s.end);
-        const ot = s.ot || 0;
-        totalBase += base;
-        totalOT += ot;
-        if (s.ph) phCount++;
-        if (stats[s.type]) {
-          stats[s.type].count++;
-          stats[s.type].hrs += base;
+      const entries = [];
+      roster.days.forEach((d, i) => {
+        const parsed = parseShiftRange(person.shifts[i]);
+        if (parsed) {
+          const isoDate = toIsoDate(d.date, yr);
+          const estPay = calcShiftPay(person.shifts[i], person.name, rate);
+          entries.push({
+            id: `${person.name.toLowerCase().replace(/\W+/g, "-")}-${isoDate}-${parsed.startHHMM}`,
+            staff_name: person.name,
+            shift_date: isoDate,
+            shift_type: parsed.shiftType,
+            start_time: parsed.startHHMM,
+            end_time: parsed.endHHMM,
+            ot_hours: 0,
+            is_ph: false,
+            hourly_rate: rate,
+            estimated_pay: estPay
+          });
         }
       });
 
-      const totalHrs = totalBase + totalOT;
-      const avgPerDay = uniqueDays ? (totalHrs / uniqueDays) : 0;
+      if (entries.length === 0) {
+        alert(`No time-range shifts found for ${person.name} this week.`);
+        return;
+      }
 
-      // YTD 2026 Stats
-      const yearStr = filter === 'ALL' ? '2026' : filter.slice(0, 4);
-      const ytdShifts = shifts.filter(s => s.date.startsWith(yearStr));
-      const ytdHrs = ytdShifts.reduce((acc, s) => acc + calcHours(s.start, s.end) + (s.ot || 0), 0);
+      const existingLocal = JSON.parse(localStorage.getItem(SHIFT_LOG_KEY)) || [];
+      const map = new Map(existingLocal.map(item => [item.id, item]));
+      entries.forEach(e => {
+        map.set(e.id, {
+          id: e.id,
+          date: e.shift_date,
+          type: e.shift_type,
+          start: e.start_time,
+          end: e.end_time,
+          ot: e.ot_hours,
+          ph: e.is_ph,
+          rate: e.hourly_rate
+        });
+      });
+      localStorage.setItem(SHIFT_LOG_KEY, JSON.stringify(Array.from(map.values())));
 
-      const fmtBreakdown = (obj) => {
-        const avg = obj.count ? (obj.hrs / obj.count).toFixed(2) : '0.00';
-        return `${obj.count} shifts · ${obj.hrs.toFixed(2)}h · avg ${avg}`;
-      };
+      if (WORKER_URL) {
+        try {
+          for (const e of entries) {
+            await fetch(`${WORKER_URL}/api/shifts`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(e)
+            });
+          }
+          alert(`Sent ${entries.length} shift(s) for ${person.name} to Shift Log & Supabase!`);
+          return;
+        } catch {
+          alert(`Saved ${entries.length} shift(s) locally (cloud sync will retry when online).`);
+          return;
+        }
+      }
 
-      document.getElementById('summaryCard').innerHTML = `
-        <div class="summary-header">Working days: ${uniqueDays}</div>
-        <div class="stat-row"><span>Morning</span><span>${fmtBreakdown(stats.Morning)}</span></div>
-        <div class="stat-row"><span>Evening</span><span>${fmtBreakdown(stats.Evening)}</span></div>
-        <div class="stat-row"><span>Adhoc</span><span>${fmtBreakdown(stats.Adhoc)}</span></div>
-        <div class="stat-row divider"><span>Total base hours</span><span>${totalBase.toFixed(2)} h</span></div>
-        <div class="stat-row"><span>Total OT hours</span><span>${totalOT.toFixed(2)} h</span></div>
-        <div class="stat-row divider stat-total"><span>TOTAL HOURS</span><span>${totalHrs.toFixed(2)} h</span></div>
-        <div class="stat-row"><span>Avg hrs / day</span><span>${avgPerDay.toFixed(2)} h</span></div>
-        <div class="stat-row"><span>Public Holiday shifts</span><span>${phCount}</span></div>
-        <div class="ytd-footer">YTD ${yearStr}: ${ytdHrs.toFixed(1)}h · ${ytdShifts.length} shifts</div>
-      `;
+      alert(`Sent ${entries.length} shift(s) for ${person.name} to your local Shift Log!`);
     }
 
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(shifts, null, 2)], { type: 'application/json' });
+    function copyStaffText(staffIdx) {
+      const person = roster.staff[staffIdx];
+      const hourly = isHourlyStaff(person.name);
+      const rate = getStaffRate(person.name);
+      let totalHrs = 0;
+      let totalPay = 0;
+
+      const lines = [`*${person.name} — Weekly Roster*`];
+      roster.days.forEach((d, i) => {
+        const s = person.shifts[i];
+        if (s && s.trim() && s.trim().toUpperCase() !== "X") {
+          const h = parseHours(s);
+          const p = calcShiftPay(s, person.name, rate);
+          totalHrs += h;
+          totalPay += p;
+          lines.push(`• ${d.short} ${d.date}: ${s}${h > 0 ? ` (${h}h)` : ""}`);
+        }
+      });
+      if (totalHrs > 0) {
+        lines.push(`Total: ${totalHrs.toFixed(2)} hrs`);
+        if (hourly && totalPay > 0) lines.push(`Est. Pay: $${totalPay.toFixed(2)}`);
+      }
+      navigator.clipboard.writeText(lines.join("\n")).then(() => alert("Copied schedule to clipboard!"));
+    }
+
+    function render() {
+      applyRamadhanUI();
+      populateFilter();
+      const filterVal = document.getElementById("staffFilter").value;
+      const conflicts = checkConflicts();
+      renderFocusCard(filterVal);
+
+      const sortedRows = getSortedStaffIndices();
+      const table = document.getElementById("rosterTable");
+      let html = `<thead><tr><th class="staff-col">NAME OF STAFF (A–Z)</th>`;
+      roster.days.forEach((d, idx) => {
+        html += `
+          <th class="editable" onclick="openModal('event', 0, ${idx})">
+            <span class="event-tag">${d.event || "&nbsp;"}</span>
+            ${d.day} ${d.date}
+          </th>`;
+      });
+      html += `<th class="total-col">TOTAL</th></tr></thead><tbody>`;
+
+      sortedRows.forEach(({ person, idx: rIdx }) => {
+        if (filterVal !== "ALL" && String(rIdx) !== filterVal) return;
+
+        let rowHrs = 0;
+        let rowPay = 0;
+        let shiftCount = 0;
+        const rate = getStaffRate(person.name);
+
+        html += `<tr><td class="staff-col">${person.name}</td>`;
+        person.shifts.forEach((val, cIdx) => {
+          const hrs = parseHours(val);
+          const clean = (val || "").trim().toUpperCase();
+          if (hrs > 0 || clean === "AM" || clean === "PM") shiftCount++;
+          rowHrs += hrs;
+          rowPay += calcShiftPay(val, person.name, rate);
+
+          html += `<td class="editable ${getCellClass(val)}" onclick="openModal('staff', ${rIdx}, ${cIdx})">${val || ""}</td>`;
+        });
+
+        let totalLabel = "—";
+        if (isHourlyStaff(person.name) && rowPay > 0) {
+          totalLabel = `${rowHrs.toFixed(1)}h <span style="color:var(--amber); font-size:0.76rem;">($${rowPay.toFixed(0)})</span>`;
+        } else if (rowHrs > 0) {
+          totalLabel = `${rowHrs.toFixed(1)}h <span style="color:var(--muted); font-weight:400;">(${shiftCount})</span>`;
+        } else if (shiftCount > 0) {
+          totalLabel = `${shiftCount} shifts`;
+        }
+
+        html += `<td class="total-col">${totalLabel}</td></tr>`;
+      });
+
+      html += `<tr class="prog-row"><td class="staff-col" style="color:var(--accent);">PROGRAMMES / CLASSES</td>`;
+      roster.days.forEach((d, cIdx) => {
+        html += `<td class="editable" onclick="openModal('prog', 0, ${cIdx})">${d.prog || ""}</td>`;
+      });
+      html += `<td class="total-col">—</td></tr></tbody>`;
+      table.innerHTML = html;
+
+      const doTable = document.getElementById("doTable");
+      let doHtml = `<thead><tr><th class="staff-col">DUTY OFFICER</th>`;
+      roster.days.forEach(d => { doHtml += `<th>${d.short} (${d.date})</th>`; });
+      doHtml += `</tr></thead><tbody>`;
+
+      ["AM", "PM"].forEach(slot => {
+        doHtml += `<tr><td class="staff-col">${slot}</td>`;
+        roster.dutyOfficer[slot].forEach((officer, cIdx) => {
+          const hasConflict = conflicts.some(c => c.slot === slot && c.dayIdx === cIdx);
+          doHtml += `<td class="editable ${hasConflict ? "conflict-cell" : ""}" onclick="openModal('do', '${slot}', ${cIdx})">${officer || "-"}</td>`;
+        });
+        doHtml += `</tr>`;
+      });
+      doHtml += `</tbody>`;
+      doTable.innerHTML = doHtml;
+    }
+
+    function openModal(section, rowIdx, colIdx) {
+      activeEdit = { section, rowIdx, colIdx };
+      const dayInfo = `${roster.days[colIdx].day} ${roster.days[colIdx].date}`;
+      const presetsDiv = document.getElementById("presetButtons");
+      const input = document.getElementById("modalInput");
+
+      if (section === "staff") {
+        const person = roster.staff[rowIdx];
+        document.getElementById("modalTitle").textContent = person.name;
+        document.getElementById("modalSub").textContent = dayInfo;
+        input.value = person.shifts[colIdx] || "";
+        const presets = ramadhanMode
+          ? ["8PM-12AM", "9PM-4AM", "10PM-6AM", "430AM-7AM", "5PM-1030PM", "OFF", "REST", "CCL", "Clear"]
+          : ["8AM-5PM", "9AM-4PM", "5PM-1030PM", "130PM-1030PM", "AM", "PM", "OFF", "REST", "CCL", "X", "Clear"];
+        presetsDiv.innerHTML = presets.map(p => `<button type="button" onclick="applyPreset('${p === "Clear" ? "" : p}')">${p}</button>`).join("");
+      } else if (section === "do") {
+        document.getElementById("modalTitle").textContent = `Duty Officer (${rowIdx})`;
+        document.getElementById("modalSub").textContent = dayInfo;
+        input.value = roster.dutyOfficer[rowIdx][colIdx] || "";
+        const doNames = ["Riduan", "Rafi", "Mohmad", "TAKZIM", "-"];
+        presetsDiv.innerHTML = doNames.map(n => `<button type="button" onclick="applyPreset('${n}')">${n}</button>`).join("");
+      } else if (section === "event") {
+        document.getElementById("modalTitle").textContent = "Event Header";
+        document.getElementById("modalSub").textContent = dayInfo;
+        input.value = roster.days[colIdx].event || "";
+        presetsDiv.innerHTML = "";
+      } else if (section === "prog") {
+        document.getElementById("modalTitle").textContent = "Programmes / Classes";
+        document.getElementById("modalSub").textContent = dayInfo;
+        input.value = roster.days[colIdx].prog || "";
+        presetsDiv.innerHTML = "";
+      }
+
+      document.getElementById("editModal").style.display = "flex";
+      input.focus();
+    }
+
+    function applyPreset(val) { document.getElementById("modalInput").value = val; saveModal(); }
+
+    function saveModal() {
+      if (!activeEdit) return;
+      const val = document.getElementById("modalInput").value.trim();
+      const { section, rowIdx, colIdx } = activeEdit;
+      if (section === "staff") roster.staff[rowIdx].shifts[colIdx] = val;
+      else if (section === "do") roster.dutyOfficer[rowIdx][colIdx] = val;
+      else if (section === "event") roster.days[colIdx].event = val;
+      else if (section === "prog") roster.days[colIdx].prog = val;
+      saveState();
+      closeModal("editModal");
+      render();
+    }
+
+    function closeModal(id = "editModal") {
+      document.getElementById(id).style.display = "none";
+      if (id === "editModal") activeEdit = null;
+    }
+
+    function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
+
+    document.getElementById("modalInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") saveModal();
+      if (e.key === "Escape") closeModal("editModal");
+    });
+
+    function addStaffPrompt() {
+      const name = prompt("Enter new staff name:");
+      if (!name || !name.trim()) return;
+      roster.staff.push({ name: name.trim(), shifts: ["", "", "", "", "", "", ""] });
+      saveState();
+      render();
+    }
+
+    function cloneNextWeek() {
+      if (!confirm("Advance dates by +7 days for next week? (Export JSON first to archive this week.)")) return;
+      const yr = roster.year || 2026;
+      roster.days.forEach(d => {
+        const [m, day] = d.date.split("/").map(Number);
+        const dt = new Date(yr, m - 1, day + 7);
+        roster.year = dt.getFullYear();
+        d.date = `${dt.getMonth() + 1}/${dt.getDate()}`;
+        d.event = "";
+      });
+      saveState();
+      render();
+    }
+
+    function resetDefault() {
+      if (!confirm("Reset back to the original 30 Nov – 6 Dec sample schedule?")) return;
+      roster = structuredClone(DEFAULT_DATA);
+      saveState();
+      render();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(roster, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
-      a.download = `shift-log-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `weekly-roster-${getWeekId()}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
 
-    function importBackup(event) {
-      const file = event.target.files[0];
+    function importJSON(e) {
+      const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = ev => {
         try {
-          const data = JSON.parse(e.target.result);
-          if (Array.isArray(data)) {
-            shifts = data;
-            persist();
-            populateMonthFilter();
+          const data = JSON.parse(ev.target.result);
+          if (data.days && data.staff) {
+            roster = data;
+            saveState();
             render();
-            alert('Shifts restored successfully!');
-          } else {
-            alert('Invalid backup file.');
+            alert("Roster imported!");
           }
-        } catch {
-          alert('Could not read backup file.');
-        }
+        } catch { alert("Invalid JSON file."); }
       };
       reader.readAsText(file);
     }
 
-    // Initialize
-    persist();
-    populateMonthFilter('2026-11');
-    resetForm();
+    setTheme(localStorage.getItem(THEME_KEY) || "dim");
     render();
+    if (WORKER_URL) pullFromCloud();
   </script>
 </body>
 </html>
