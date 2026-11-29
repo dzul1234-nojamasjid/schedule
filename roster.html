@@ -82,7 +82,6 @@
     }
     .alert-box strong { color: var(--red); }
 
-    /* Personal Focus & Pay Card */
     .focus-card {
       background: var(--card);
       border: 1px solid var(--accent);
@@ -135,7 +134,6 @@
     .focus-day .d-val { font-weight: 700; margin-top: 3px; font-size: 0.92rem; }
     .focus-day .d-hrs { font-size: 0.78rem; color: var(--green); margin-top: 2px; }
 
-    /* Main Table */
     .table-wrap {
       overflow-x: auto;
       background: var(--card);
@@ -166,7 +164,6 @@
     .section-title { font-size: 0.95rem; font-weight: 700; color: var(--accent); margin: 14px 0 8px; display: flex; justify-content: space-between; align-items: center; }
     .conflict-cell { background: rgba(248, 113, 113, 0.28) !important; color: #fecaca !important; outline: 1px solid var(--red); }
 
-    /* Modal */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; width: 100%; max-width: 400px; }
     .modal h3 { font-size: 1rem; margin-bottom: 4px; color: var(--accent); }
@@ -196,15 +193,12 @@
 
   <div id="conflictBanner" class="alert-box"></div>
 
-  <!-- Personal Focus, Pay Estimate & Send-to-Shift-Log Card -->
   <div id="focusCard" class="focus-card"></div>
 
-  <!-- Main Weekly Table -->
   <div class="table-wrap">
     <table id="rosterTable"></table>
   </div>
 
-  <!-- Duty Officer Schedule -->
   <div class="section-title">
     <span>🛡️ Duty Officer Schedule (Tap cell to assign)</span>
     <span style="font-size:0.76rem; color:var(--muted); font-weight:400;">Auto-checks OFF/REST conflicts</span>
@@ -222,7 +216,6 @@
     <button type="button" class="btn-danger" onclick="resetDefault()">Reset Sample Week</button>
   </div>
 
-  <!-- Edit Modal -->
   <div class="modal-backdrop" id="editModal" onclick="closeModalOnBg(event)">
     <div class="modal">
       <h3 id="modalTitle">Edit Shift</h3>
@@ -236,9 +229,9 @@
     </div>
   </div>
 
-  </>
-    // Replace with your Cloudflare Worker URL once deployed, e.g. "https://shift-api.yourname.workers.dev"
-    const WORKER_URL = "https://nlkjbblgtscazpvixfzz.supabase.co";
+  <script>
+    // Put your Cloudflare Worker URL here once deployed (e.g. "https://shift-api.yourname.workers.dev")
+    const WORKER_URL = "";
     const STORAGE_KEY = "staff_roster_planner_v2";
     const RATE_KEY = "staff_hourly_rates_v1";
     const SHIFT_LOG_KEY = "dzul_shift_log_v1";
@@ -337,7 +330,6 @@
       }
     }
 
-    // Parses time ranges and returns startHHMM, endHHMM, and hours
     function parseShiftRange(text) {
       if (!text) return null;
       const clean = text.trim().toUpperCase();
@@ -444,7 +436,9 @@
       }
 
       const person = roster.staff[staffIdx];
-      const rate = parseFloat(hourlyRates[person.name] || 0);
+      const parsedRate = parseFloat(hourlyRates[person.name]);
+      const rate = Number.isFinite(parsedRate) && parsedRate >= 0 ? parsedRate : 0;
+
       let totalHrs = 0;
       let workingDays = 0;
 
@@ -478,26 +472,34 @@
         </div>
         <div class="pay-box">
           <label for="rateInput">Est. Rate ($/hr):</label>
-          <input type="number" id="rateInput" step="0.5" min="0" value="${rate}" oninput="updateRate('${person.name.replace(/'/g, "\\'")}', this.value)" />
+          <input type="number" id="rateInput" step="0.5" min="0" />
           <span>Estimated Weekly Pay: <span class="pay-amount" id="estPayDisplay">$${estPay}</span></span>
         </div>
         <div class="focus-grid">${cardsHtml}</div>
       `;
+
+      const rateInput = document.getElementById("rateInput");
+      if (rateInput) {
+        rateInput.value = rate;
+        rateInput.addEventListener("input", (e) => updateRate(person.name, e.target.value));
+      }
     }
 
     function updateRate(staffName, val) {
-      hourlyRates[staffName] = parseFloat(val) || 0;
+      const num = parseFloat(val);
+      const safeRate = Number.isFinite(num) && num >= 0 ? num : 0;
+      hourlyRates[staffName] = safeRate;
       localStorage.setItem(RATE_KEY, JSON.stringify(hourlyRates));
       const idx = document.getElementById("staffFilter").value;
       if (idx !== "ALL" && roster.staff[idx]) {
         const hrs = roster.staff[idx].shifts.reduce((sum, s) => sum + parseHours(s), 0);
-        document.getElementById("estPayDisplay").textContent = `$${(hrs * hourlyRates[staffName]).toFixed(2)}`;
+        document.getElementById("estPayDisplay").textContent = `$${(hrs * safeRate).toFixed(2)}`;
       }
     }
 
     async function sendShiftsToLog(staffIdx) {
       const person = roster.staff[staffIdx];
-      const rate = parseFloat(hourlyRates[person.name] || 0);
+      const rate = parseFloat(hourlyRates[person.name]) || 0;
       const yr = roster.year || 2026;
 
       const entries = [];
@@ -524,7 +526,6 @@
         return;
       }
 
-      // Merge into local Shift Log storage
       const existingLocal = JSON.parse(localStorage.getItem(SHIFT_LOG_KEY)) || [];
       const map = new Map(existingLocal.map(item => [item.id, item]));
       entries.forEach(e => {
@@ -541,7 +542,6 @@
       });
       localStorage.setItem(SHIFT_LOG_KEY, JSON.stringify(Array.from(map.values())));
 
-      // Push to Supabase via Cloudflare Worker if configured
       if (WORKER_URL) {
         try {
           for (const e of entries) {
@@ -564,7 +564,7 @@
 
     function copyStaffText(staffIdx) {
       const person = roster.staff[staffIdx];
-      const rate = parseFloat(hourlyRates[person.name] || 0);
+      const rate = parseFloat(hourlyRates[person.name]) || 0;
       let total = 0;
       const lines = [`*${person.name} — Weekly Roster*`];
       roster.days.forEach((d, i) => {
