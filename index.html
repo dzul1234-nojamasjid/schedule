@@ -217,7 +217,6 @@
     td.editable { cursor: pointer; transition: background 0.12s; }
     td.editable:hover { background: var(--card-alt); outline: 1px solid var(--accent); }
     
-    /* Locked state styling */
     body.locked td.editable { cursor: default; }
     body.locked td.editable:hover { background: transparent; outline: none; }
 
@@ -326,7 +325,7 @@
     <div>
       <h1>
         📋 Weekly Staff Roster
-        <span class="sync-pill no-print" id="syncStatus">Local Mode</span>
+        <span class="sync-pill no-print" id="syncStatus">🔒 View Only</span>
         <span class="ramadhan-pill" id="ramadhanBadge">🌙 Ramadhan Mode</span>
       </h1>
       <div class="sub-caption">Live Team Schedule • Duty Officer & Hourly Pay Tracker</div>
@@ -337,15 +336,16 @@
         <option value="dim">🌘 Dim Mode (Default)</option>
         <option value="dark">🌑 Dark Mode</option>
       </select>
+      
       <button type="button" id="lockBtn" class="btn-lock" onclick="toggleLock()">🔒 Unlock to Edit</button>
       
-      <!-- Shift Log hidden for public view -->
+      <!-- Shift Log hidden from public view -->
       <!-- <a class="btn-link" href="./roster" title="Open Shift Log">🕒 Shift Log</a> -->
       
       <button type="button" onclick="openQrModal()">📱 QR Code</button>
       <button type="button" onclick="window.print()">🖨️ Print PDF</button>
       
-      <!-- These buttons will be disabled when locked -->
+      <!-- Admin Buttons (Hidden by default) -->
       <button type="button" class="btn-purple edit-only" onclick="toggleRamadhanMode()">🌙 Ramadhan</button>
       <button type="button" class="edit-only" onclick="pullFromCloud()">🔄 Pull Cloud</button>
       <button type="button" class="edit-only" onclick="addStaffPrompt()">+ Staff</button>
@@ -365,7 +365,7 @@
   </div>
 
   <div class="section-title">
-    <span>🛡️ Duty Officer Schedule (Tap cell to assign)</span>
+    <span>🛡️ Duty Officer Schedule</span>
     <span class="no-print" style="font-size:0.76rem; color:var(--muted); font-weight:400;">Auto-checks OFF/REST conflicts</span>
   </div>
   <div class="table-wrap">
@@ -385,7 +385,7 @@
     Weekly Staff Roster System • Crafted by <strong>dzul art</strong>
   </footer>
 
-  <!-- Edit Shift / Cell Modal -->
+  <!-- Modals -->
   <div class="modal-backdrop" id="editModal" onclick="closeModalOnBg(event, 'editModal')">
     <div class="modal">
       <h3 id="modalTitle">Edit Shift</h3>
@@ -399,7 +399,6 @@
     </div>
   </div>
 
-  <!-- QR Code Share Modal -->
   <div class="modal-backdrop" id="qrModal" onclick="closeModalOnBg(event, 'qrModal')">
     <div class="modal">
       <h3>📱 Team Schedule QR Code</h3>
@@ -424,15 +423,7 @@
     const THEME_KEY = "roster_theme_v2";
     const AUTH_KEY = "roster_auth_pin";
 
-    const HOURLY_STAFF_NAMES = [
-      "abang zul",
-      "bakhtiar",
-      "aqil",
-      "syawal",
-      "ammar",
-      "sheikh"
-    ];
-
+    const HOURLY_STAFF_NAMES = ["abang zul", "bakhtiar", "aqil", "syawal", "ammar", "sheikh"];
     const DEFAULT_HOURLY_RATE = 10;
     const DAWN_WINDOW_RATE = 12;
 
@@ -472,6 +463,14 @@
     const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
     const DAY_SHORTS = ["SUN","MON","TUE","WED","THUR","FRI","SAT"];
 
+    let roster = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(DEFAULT_DATA);
+    let hourlyRates = JSON.parse(localStorage.getItem(RATE_KEY)) || {};
+    let ramadhanMode = localStorage.getItem(RAMADHAN_KEY) === "true";
+    let activeEdit = null;
+    let syncTimer = null;
+    let isLocked = true;
+    let adminPin = localStorage.getItem(AUTH_KEY) || null;
+
     function isHourlyStaff(name) {
       const lower = (name || "").trim().toLowerCase();
       return HOURLY_STAFF_NAMES.some(h => lower === h || lower.startsWith(h + " "));
@@ -483,19 +482,8 @@
         .sort((a, b) => a.person.name.localeCompare(b.person.name, undefined, { sensitivity: "base" }));
     }
 
-    let roster = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(DEFAULT_DATA);
-    let hourlyRates = JSON.parse(localStorage.getItem(RATE_KEY)) || {};
-    let ramadhanMode = localStorage.getItem(RAMADHAN_KEY) === "true";
-    let activeEdit = null;
-    let syncTimer = null;
-    
-    // Authentication state
-    let isLocked = true;
-    let adminPin = localStorage.getItem(AUTH_KEY) || null;
-
     function toggleLock() {
       if (!isLocked) {
-        // Lock it
         isLocked = true;
         adminPin = null;
         localStorage.removeItem(AUTH_KEY);
@@ -507,12 +495,9 @@
         return;
       }
 
-      // Try to unlock
       const pin = prompt("Enter Admin PIN to unlock editing:");
       if (!pin) return;
 
-      // We test the PIN by trying to save the current state.
-      // If the worker rejects it, the PIN is wrong.
       testPin(pin).then(isValid => {
         if (isValid) {
           isLocked = false;
@@ -522,34 +507,30 @@
           document.querySelectorAll(".edit-only").forEach(el => el.style.display = "inline-flex");
           document.getElementById("lockBtn").textContent = "🔓 Unlocked (Click to Lock)";
           document.getElementById("lockBtn").className = "btn-unlock";
+          setSyncPill("Supabase Live ✓", true);
           render();
         } else {
-          alert("Incorrect PIN!");
+          alert("Incorrect PIN! Try again or contact admin.");
         }
       });
     }
 
     async function testPin(pin) {
-      if (!WORKER_URL) return true; // If no worker, assume valid
+      if (!WORKER_URL) return true; 
       try {
-        // Send a dummy request to check if PIN is valid
         const res = await fetch(`${WORKER_URL}/api/roster`, {
           method: "POST",
-          headers: { 
-            "Content-Type": "application/json",
-            "x-edit-pin": pin 
-          },
-          body: JSON.stringify({ week_id: "TEST_PIN", data: {} }) // Worker will reject if PIN is wrong
+          headers: { "Content-Type": "application/json", "x-edit-pin": pin },
+          body: JSON.stringify({ week_id: "TEST_PIN_CHECK", data: {} })
         });
-        return res.ok; // Returns true if 200 OK, false if 401
+        return res.ok;
       } catch {
         return false;
       }
     }
 
-    function applyAuthState() {
+    async function applyAuthState() {
       if (adminPin) {
-        // Auto-login if we have a saved PIN
         testPin(adminPin).then(isValid => {
           if (isValid) {
             isLocked = false;
@@ -557,20 +538,44 @@
             document.querySelectorAll(".edit-only").forEach(el => el.style.display = "inline-flex");
             document.getElementById("lockBtn").textContent = "🔓 Unlocked (Click to Lock)";
             document.getElementById("lockBtn").className = "btn-unlock";
+            setSyncPill("Supabase Live ✓", true);
             render();
+            pullFromCloud(); // Pull updates on load
           } else {
-            localStorage.removeItem(AUTH_KEY); // Clean up bad saved pin
-            isLocked = true;
+            localStorage.removeItem(AUTH_KEY);
+            adminPin = null;
+            applyAuthState(); // Re-run as locked
           }
         });
       } else {
-        // Default locked state
+        // Default locked state for staff/public
         isLocked = true;
         document.body.classList.add("locked");
         document.querySelectorAll(".edit-only").forEach(el => el.style.display = "none");
         document.getElementById("lockBtn").textContent = "🔒 Unlock to Edit";
         document.getElementById("lockBtn").className = "btn-lock";
         render();
+
+        // Staff still need to see the latest live data, so we pull it once silently
+        setSyncPill("Pulling latest...");
+        try {
+          const res = await fetch(`${WORKER_URL}/api/roster?week=${encodeURIComponent(getWeekId())}`);
+          if (res.ok) {
+            const row = await res.json();
+            if (row && row.data) {
+              roster = row.data;
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
+              render();
+              setSyncPill("Live Schedule ✓", true);
+            } else {
+              setSyncPill("Live (No Data)", true);
+            }
+          } else {
+            setSyncPill("🔒 View Only");
+          }
+        } catch {
+          setSyncPill("Offline (Local)");
+        }
       }
     }
 
@@ -663,7 +668,7 @@
     async function pullFromCloud() {
       if (isLocked) return;
       if (!WORKER_URL) {
-        alert("Add your Cloudflare Worker URL in WORKER_URL first to enable cloud sync.");
+        alert("Add your Cloudflare Worker URL first.");
         return;
       }
       try {
@@ -1003,7 +1008,7 @@
     }
 
     function openModal(section, rowIdx, colIdx) {
-      if (isLocked) return; // Prevent editing if locked!
+      if (isLocked) return;
       
       activeEdit = { section, rowIdx, colIdx };
       const dayInfo = `${roster.days[colIdx].day} ${roster.days[colIdx].date}`;
@@ -1134,8 +1139,7 @@
     }
 
     setTheme(localStorage.getItem(THEME_KEY) || "dim");
-    applyAuthState(); // Check lock state on load
-    if (WORKER_URL) pullFromCloud();
+    applyAuthState(); // This handles pulling the data AND locking the screen on load
   </script>
 </body>
 </html>
