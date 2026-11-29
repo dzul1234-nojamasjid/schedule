@@ -107,6 +107,9 @@
     .btn-amber { background: rgba(251, 191, 36, 0.18); color: var(--amber); border-color: rgba(251, 191, 36, 0.4); }
     .btn-purple { background: rgba(192, 132, 252, 0.18); color: var(--purple); border-color: rgba(192, 132, 252, 0.4); }
     .btn-danger { background: rgba(248, 113, 113, 0.15); color: var(--red); border-color: rgba(248, 113, 113, 0.35); }
+    
+    .btn-lock { background: rgba(148, 163, 184, 0.15); color: var(--muted); border-color: var(--border); }
+    .btn-unlock { background: rgba(52, 211, 153, 0.15); color: var(--green); border-color: var(--green); }
 
     .alert-box {
       background: rgba(248, 113, 113, 0.14);
@@ -213,6 +216,10 @@
 
     td.editable { cursor: pointer; transition: background 0.12s; }
     td.editable:hover { background: var(--card-alt); outline: 1px solid var(--accent); }
+    
+    /* Locked state styling */
+    body.locked td.editable { cursor: default; }
+    body.locked td.editable:hover { background: transparent; outline: none; }
 
     .st-off  { background: rgba(248, 113, 113, 0.14); color: var(--red); font-weight: 700; }
     .st-rest { background: rgba(148, 163, 184, 0.14); color: var(--muted); font-weight: 700; }
@@ -313,7 +320,7 @@
     }
   </style>
 </head>
-<body data-theme="dim">
+<body data-theme="dim" class="locked">
 
   <header>
     <div>
@@ -330,13 +337,19 @@
         <option value="dim">🌘 Dim Mode (Default)</option>
         <option value="dark">🌑 Dark Mode</option>
       </select>
+      <button type="button" id="lockBtn" class="btn-lock" onclick="toggleLock()">🔒 Unlock to Edit</button>
+      
+      <!-- Shift Log hidden for public view -->
+      <!-- <a class="btn-link" href="./roster" title="Open Shift Log">🕒 Shift Log</a> -->
       
       <button type="button" onclick="openQrModal()">📱 QR Code</button>
       <button type="button" onclick="window.print()">🖨️ Print PDF</button>
-      <button type="button" class="btn-purple" onclick="toggleRamadhanMode()">🌙 Ramadhan</button>
-      <button type="button" onclick="pullFromCloud()">🔄 Pull Cloud</button>
-      <button type="button" onclick="addStaffPrompt()">+ Staff</button>
-      <button type="button" class="btn-accent" onclick="cloneNextWeek()">Next Week →</button>
+      
+      <!-- These buttons will be disabled when locked -->
+      <button type="button" class="btn-purple edit-only" onclick="toggleRamadhanMode()">🌙 Ramadhan</button>
+      <button type="button" class="edit-only" onclick="pullFromCloud()">🔄 Pull Cloud</button>
+      <button type="button" class="edit-only" onclick="addStaffPrompt()">+ Staff</button>
+      <button type="button" class="btn-accent edit-only" onclick="cloneNextWeek()">Next Week →</button>
     </div>
   </header>
 
@@ -359,7 +372,7 @@
     <table id="doTable"></table>
   </div>
 
-  <div class="footer-bar">
+  <div class="footer-bar edit-only">
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <button type="button" onclick="exportJSON()">⬇️ Export JSON</button>
       <button type="button" onclick="document.getElementById('importFile').click()">⬆️ Import JSON</button>
@@ -372,6 +385,7 @@
     Weekly Staff Roster System • Crafted by <strong>dzul art</strong>
   </footer>
 
+  <!-- Edit Shift / Cell Modal -->
   <div class="modal-backdrop" id="editModal" onclick="closeModalOnBg(event, 'editModal')">
     <div class="modal">
       <h3 id="modalTitle">Edit Shift</h3>
@@ -385,6 +399,7 @@
     </div>
   </div>
 
+  <!-- QR Code Share Modal -->
   <div class="modal-backdrop" id="qrModal" onclick="closeModalOnBg(event, 'qrModal')">
     <div class="modal">
       <h3>📱 Team Schedule QR Code</h3>
@@ -405,9 +420,9 @@
     const WORKER_URL = "https://schedule.dzul1234.workers.dev";
     const STORAGE_KEY = "staff_roster_planner_v3";
     const RATE_KEY = "staff_hourly_rates_v2";
-    const SHIFT_LOG_KEY = "dzul_shift_log_v1";
     const RAMADHAN_KEY = "ramadhan_mode_v1";
     const THEME_KEY = "roster_theme_v2";
+    const AUTH_KEY = "roster_auth_pin";
 
     const HOURLY_STAFF_NAMES = [
       "abang zul",
@@ -473,6 +488,91 @@
     let ramadhanMode = localStorage.getItem(RAMADHAN_KEY) === "true";
     let activeEdit = null;
     let syncTimer = null;
+    
+    // Authentication state
+    let isLocked = true;
+    let adminPin = localStorage.getItem(AUTH_KEY) || null;
+
+    function toggleLock() {
+      if (!isLocked) {
+        // Lock it
+        isLocked = true;
+        adminPin = null;
+        localStorage.removeItem(AUTH_KEY);
+        document.body.classList.add("locked");
+        document.querySelectorAll(".edit-only").forEach(el => el.style.display = "none");
+        document.getElementById("lockBtn").textContent = "🔒 Unlock to Edit";
+        document.getElementById("lockBtn").className = "btn-lock";
+        render();
+        return;
+      }
+
+      // Try to unlock
+      const pin = prompt("Enter Admin PIN to unlock editing:");
+      if (!pin) return;
+
+      // We test the PIN by trying to save the current state.
+      // If the worker rejects it, the PIN is wrong.
+      testPin(pin).then(isValid => {
+        if (isValid) {
+          isLocked = false;
+          adminPin = pin;
+          localStorage.setItem(AUTH_KEY, pin);
+          document.body.classList.remove("locked");
+          document.querySelectorAll(".edit-only").forEach(el => el.style.display = "inline-flex");
+          document.getElementById("lockBtn").textContent = "🔓 Unlocked (Click to Lock)";
+          document.getElementById("lockBtn").className = "btn-unlock";
+          render();
+        } else {
+          alert("Incorrect PIN!");
+        }
+      });
+    }
+
+    async function testPin(pin) {
+      if (!WORKER_URL) return true; // If no worker, assume valid
+      try {
+        // Send a dummy request to check if PIN is valid
+        const res = await fetch(`${WORKER_URL}/api/roster`, {
+          method: "POST",
+          headers: { 
+            "Content-Type": "application/json",
+            "x-edit-pin": pin 
+          },
+          body: JSON.stringify({ week_id: "TEST_PIN", data: {} }) // Worker will reject if PIN is wrong
+        });
+        return res.ok; // Returns true if 200 OK, false if 401
+      } catch {
+        return false;
+      }
+    }
+
+    function applyAuthState() {
+      if (adminPin) {
+        // Auto-login if we have a saved PIN
+        testPin(adminPin).then(isValid => {
+          if (isValid) {
+            isLocked = false;
+            document.body.classList.remove("locked");
+            document.querySelectorAll(".edit-only").forEach(el => el.style.display = "inline-flex");
+            document.getElementById("lockBtn").textContent = "🔓 Unlocked (Click to Lock)";
+            document.getElementById("lockBtn").className = "btn-unlock";
+            render();
+          } else {
+            localStorage.removeItem(AUTH_KEY); // Clean up bad saved pin
+            isLocked = true;
+          }
+        });
+      } else {
+        // Default locked state
+        isLocked = true;
+        document.body.classList.add("locked");
+        document.querySelectorAll(".edit-only").forEach(el => el.style.display = "none");
+        document.getElementById("lockBtn").textContent = "🔒 Unlock to Edit";
+        document.getElementById("lockBtn").className = "btn-lock";
+        render();
+      }
+    }
 
     function setTheme(themeName) {
       const valid = ["dim", "dark"].includes(themeName) ? themeName : "dim";
@@ -522,12 +622,14 @@
     }
 
     function toggleRamadhanMode() {
+      if (isLocked) return;
       ramadhanMode = !ramadhanMode;
       localStorage.setItem(RAMADHAN_KEY, String(ramadhanMode));
       applyRamadhanUI();
     }
 
     function scheduleSave() {
+      if (isLocked) return;
       clearTimeout(syncTimer);
       syncTimer = setTimeout(saveState, 400);
     }
@@ -536,16 +638,19 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
       localStorage.setItem(RATE_KEY, JSON.stringify(hourlyRates));
 
-      if (!WORKER_URL) {
-        setSyncPill("Local Mode");
+      if (!WORKER_URL || isLocked) {
+        if (!WORKER_URL) setSyncPill("Local Mode");
         return;
       }
 
       try {
         setSyncPill("Syncing...");
+        const headers = { "Content-Type": "application/json" };
+        if (adminPin) headers["x-edit-pin"] = adminPin;
+
         const res = await fetch(`${WORKER_URL}/api/roster`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: headers,
           body: JSON.stringify({ week_id: getWeekId(), data: roster })
         });
         if (!res.ok) throw new Error(await res.text());
@@ -556,6 +661,7 @@
     }
 
     async function pullFromCloud() {
+      if (isLocked) return;
       if (!WORKER_URL) {
         alert("Add your Cloudflare Worker URL in WORKER_URL first to enable cloud sync.");
         return;
@@ -731,7 +837,7 @@
       const paySectionHtml = hourly ? `
         <div class="pay-box">
           <label for="rateInput">Standard Rate ($/hr):</label>
-          <input type="number" id="rateInput" step="0.5" min="0" value="${rate}" />
+          <input type="number" id="rateInput" step="0.5" min="0" value="${rate}" ${isLocked ? 'disabled' : ''} />
           <span style="color:var(--muted); font-size:0.82rem;">4:30am–7:00am = <strong>$12/hr</strong></span>
           <span>Est. Weekly Pay: <span class="pay-amount" id="estPayDisplay">${totalPay.toFixed(2)}</span></span>
         </div>
@@ -746,8 +852,7 @@
             <span style="color:var(--muted); font-size:0.85rem; margin-left:8px;">${workingDays} days · ${totalHrs.toFixed(2)} hrs</span>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn-amber" onclick="sendShiftsToLog(${staffIdx})">🚀 Send Shifts to Log</button>
-            <button type="button" class="btn-green" onclick="copyStaffText(${staffIdx})">📋 Copy WhatsApp</button>
+            <button type="button" class="btn-amber" onclick="copyStaffText(${staffIdx})">📋 Copy WhatsApp</button>
           </div>
         </div>
         ${paySectionHtml}
@@ -761,6 +866,7 @@
     }
 
     function updateRate(staffName, val) {
+      if (isLocked) return;
       const num = parseFloat(val);
       const safeRate = Number.isFinite(num) && num >= 0 ? num : DEFAULT_HOURLY_RATE;
       hourlyRates[staffName] = safeRate;
@@ -795,78 +901,6 @@
           }
         }
       }
-    }
-
-    async function sendShiftsToLog(staffIdx) {
-      const person = roster.staff[staffIdx];
-      const rate = getStaffRate(person.name);
-      const yr = roster.year || 2026;
-
-      const entries = [];
-      roster.days.forEach((d, i) => {
-        const parsed = parseShiftRange(person.shifts[i]);
-        if (parsed) {
-          const isoDate = toIsoDate(d.date, yr);
-          const estPay = calcShiftPay(person.shifts[i], person.name, rate);
-          entries.push({
-            id: `${person.name.toLowerCase().replace(/\W+/g, "-")}-${isoDate}-${parsed.startHHMM}`,
-            staff_name: person.name,
-            shift_date: isoDate,
-            shift_type: parsed.shiftType,
-            start_time: parsed.startHHMM,
-            end_time: parsed.endHHMM,
-            ot_hours: 0,
-            is_ph: false,
-            hourly_rate: rate,
-            estimated_pay: estPay
-          });
-        }
-      });
-
-      if (entries.length === 0) {
-        alert(`No time-range shifts found for ${person.name} this week.`);
-        return;
-      }
-
-      const existingLocal = JSON.parse(localStorage.getItem(SHIFT_LOG_KEY)) || [];
-      const map = new Map(existingLocal.map(item => [item.id, item]));
-      entries.forEach(e => {
-        map.set(e.id, {
-          id: e.id,
-          date: e.shift_date,
-          type: e.shift_type,
-          start: e.start_time,
-          end: e.end_time,
-          ot: e.ot_hours,
-          ph: e.is_ph,
-          rate: e.hourly_rate
-        });
-      });
-      localStorage.setItem(SHIFT_LOG_KEY, JSON.stringify(Array.from(map.values())));
-
-      if (WORKER_URL) {
-        try {
-          const results = await Promise.all(entries.map(e =>
-            fetch(`${WORKER_URL}/api/shifts`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(e)
-            }).then(r => r.ok)
-          ));
-          const okCount = results.filter(Boolean).length;
-          if (okCount === entries.length) {
-            alert(`Sent ${entries.length} shift(s) for ${person.name} to Shift Log & Supabase!`);
-          } else {
-            alert(`Saved ${entries.length} shift(s) locally. ${okCount}/${entries.length} synced to cloud.`);
-          }
-          return;
-        } catch {
-          alert(`Saved ${entries.length} shift(s) locally (cloud sync will retry when online).`);
-          return;
-        }
-      }
-
-      alert(`Sent ${entries.length} shift(s) for ${person.name} to your local Shift Log!`);
     }
 
     function copyStaffText(staffIdx) {
@@ -969,6 +1003,8 @@
     }
 
     function openModal(section, rowIdx, colIdx) {
+      if (isLocked) return; // Prevent editing if locked!
+      
       activeEdit = { section, rowIdx, colIdx };
       const dayInfo = `${roster.days[colIdx].day} ${roster.days[colIdx].date}`;
       const presetsDiv = document.getElementById("presetButtons");
@@ -1008,7 +1044,7 @@
     function applyPreset(val) { document.getElementById("modalInput").value = val; saveModal(); }
 
     function saveModal() {
-      if (!activeEdit) return;
+      if (isLocked || !activeEdit) return;
       const val = document.getElementById("modalInput").value.trim();
       const { section, rowIdx, colIdx } = activeEdit;
       if (section === "staff") roster.staff[rowIdx].shifts[colIdx] = val;
@@ -1033,6 +1069,7 @@
     });
 
     function addStaffPrompt() {
+      if (isLocked) return;
       const name = prompt("Enter new staff name:");
       if (!name || !name.trim()) return;
       roster.staff.push({ name: name.trim(), shifts: ["", "", "", "", "", "", ""] });
@@ -1041,6 +1078,7 @@
     }
 
     function cloneNextWeek() {
+      if (isLocked) return;
       if (!confirm("Advance dates by +7 days for next week? (Export JSON first to archive this week.)")) return;
       const yr = roster.year || 2026;
       roster.days.forEach(d => {
@@ -1058,6 +1096,7 @@
     }
 
     function resetDefault() {
+      if (isLocked) return;
       if (!confirm("Reset back to the original 30 Nov – 6 Dec sample schedule?")) return;
       roster = structuredClone(DEFAULT_DATA);
       saveState();
@@ -1065,6 +1104,7 @@
     }
 
     function exportJSON() {
+      if (isLocked) return;
       const blob = new Blob([JSON.stringify(roster, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -1075,6 +1115,7 @@
     }
 
     function importJSON(e) {
+      if (isLocked) return;
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -1093,7 +1134,7 @@
     }
 
     setTheme(localStorage.getItem(THEME_KEY) || "dim");
-    render();
+    applyAuthState(); // Check lock state on load
     if (WORKER_URL) pullFromCloud();
   </script>
 </body>
