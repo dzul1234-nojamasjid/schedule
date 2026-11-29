@@ -326,6 +326,7 @@
       <button type="button" class="btn-purple edit-only" onclick="toggleRamadhanMode()">🌙 Ramadhan</button>
       <button type="button" class="edit-only" onclick="pullFromCloud()">🔄 Pull Cloud</button>
       <button type="button" class="edit-only" onclick="addStaffPrompt()">+ Staff</button>
+      <button type="button" class="btn-accent edit-only" onclick="previousWeek()">← Previous Week</button>
       <button type="button" class="btn-accent edit-only" onclick="cloneNextWeek()">Next Week →</button>
     </div>
   </header>
@@ -1090,6 +1091,28 @@
       const name = prompt("Enter new staff name:");
       if (!name || !name.trim()) return;
       roster.staff.push({ name: name.trim(), shifts: ["", "", "", "", "", "", ""] });
+      saveState();
+      render();
+    }
+
+    function previousWeek() {
+      if (isLocked) return;
+      
+      if (!confirm("Go back to the previous week (-7 days)? (Current shifts will be kept so you can view them).")) {
+        return;
+      }
+
+      const yr = roster.year || 2026;
+      roster.days.forEach(d => {
+        const [m, day] = d.date.split("/").map(Number);
+        const dt = new Date(yr, m - 1, day - 7); // Minus 7 days
+        roster.year = dt.getFullYear();
+        d.date = `${dt.getMonth() + 1}/${dt.getDate()}`;
+        d.day = DAY_NAMES[dt.getDay()];
+        d.short = DAY_SHORTS[dt.getDay()];
+        // Note: We do NOT clear events or shifts here, so she can see the history
+      });
+
       saveState();
       render();
     }
