@@ -19,6 +19,34 @@
       --purple: #c084fc;
     }
 
+    body[data-theme="dim"] {
+      --bg: #16181d;
+      --card: #1f232b;
+      --card-alt: #272c36;
+      --border: #343b48;
+      --text: #e2e6ee;
+      --muted: #9aa2b1;
+      --accent: #60a5fa;
+      --green: #34d399;
+      --amber: #f59e0b;
+      --red: #f87171;
+      --purple: #a78bfa;
+    }
+
+    body[data-theme="green"] {
+      --bg: #071912;
+      --card: #0e291e;
+      --card-alt: #153829;
+      --border: #234e3b;
+      --text: #ecfdf5;
+      --muted: #86efac;
+      --accent: #34d399;
+      --green: #4ade80;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --purple: #c084fc;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 
     body {
@@ -28,6 +56,7 @@
       max-width: 1180px;
       margin: 0 auto;
       padding-bottom: 60px;
+      transition: background 0.2s, color 0.2s;
     }
 
     header {
@@ -208,20 +237,122 @@
     .modal-input { width: 100%; margin-bottom: 12px; font-size: 0.95rem; }
     .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
     .footer-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-top: 10px; }
+
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .qr-url {
+      word-break: break-all;
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    /* Single-page Horizontal Print / PDF styling */
+    @page {
+      size: landscape;
+      margin: 8mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        font-size: 9pt !important;
+      }
+
+      .toolbar, .footer-bar, .modal-backdrop, .no-print, #focusCard {
+        display: none !important;
+      }
+
+      header {
+        margin-bottom: 6px !important;
+        padding-bottom: 6px !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+      }
+
+      header h1 { font-size: 12pt !important; }
+
+      .table-wrap {
+        overflow: visible !important;
+        background: #ffffff !important;
+        border: 1px solid #94a3b8 !important;
+        border-radius: 6px !important;
+        margin-bottom: 8px !important;
+        break-inside: avoid;
+      }
+
+      table {
+        min-width: 0 !important;
+        width: 100% !important;
+        font-size: 7.5pt !important;
+      }
+
+      th, td {
+        padding: 3px 4px !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #111827 !important;
+        background: #ffffff !important;
+      }
+
+      th {
+        background: #f1f5f9 !important;
+        font-weight: 700 !important;
+      }
+
+      .staff-col {
+        position: static !important;
+        background: #f8fafc !important;
+        min-width: 90px !important;
+      }
+
+      .total-col {
+        background: #f8fafc !important;
+        min-width: 58px !important;
+      }
+
+      .section-title {
+        font-size: 9pt !important;
+        margin: 6px 0 4px !important;
+        color: #0f172a !important;
+      }
+    }
   </style>
 </head>
-<body>
+<body data-theme="dark">
 
   <header>
     <div>
       <h1>
         📋 Weekly Staff Roster
-        <span class="sync-pill" id="syncStatus">Local Mode</span>
+        <span class="sync-pill no-print" id="syncStatus">Local Mode</span>
         <span class="ramadhan-pill" id="ramadhanBadge">🌙 Ramadhan Mode</span>
       </h1>
     </div>
     <div class="toolbar">
       <select id="staffFilter" onchange="render()"></select>
+      <select id="themeSelect" onchange="setTheme(this.value)" title="Choose Theme">
+        <option value="dark">🌑 Dark Mode</option>
+        <option value="dim">🌘 Dim Mode</option>
+        <option value="green">🌿 Green Mode</option>
+      </select>
+      <button type="button" onclick="openQrModal()">📱 QR Code</button>
+      <button type="button" onclick="window.print()">🖨️ Print PDF</button>
       <button type="button" class="btn-purple" onclick="toggleRamadhanMode()">🌙 Ramadhan</button>
       <button type="button" onclick="pullFromCloud()">🔄 Pull Cloud</button>
       <button type="button" onclick="addStaffPrompt()">+ Staff</button>
@@ -242,14 +373,14 @@
 
   <div class="section-title">
     <span>🛡️ Duty Officer Schedule (Tap cell to assign)</span>
-    <span style="font-size:0.76rem; color:var(--muted); font-weight:400;">Auto-checks OFF/REST conflicts</span>
+    <span class="no-print" style="font-size:0.76rem; color:var(--muted); font-weight:400;">Auto-checks OFF/REST conflicts</span>
   </div>
   <div class="table-wrap">
     <table id="doTable"></table>
   </div>
 
   <div class="footer-bar">
-    <div style="display:flex; gap:8px;">
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <button type="button" onclick="exportJSON()">⬇️ Export JSON</button>
       <button type="button" onclick="document.getElementById('importFile').click()">⬆️ Import JSON</button>
       <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
@@ -257,15 +388,33 @@
     <button type="button" class="btn-danger" onclick="resetDefault()">Reset Sample Week</button>
   </div>
 
-  <div class="modal-backdrop" id="editModal" onclick="closeModalOnBg(event)">
+  <!-- Edit Shift / Cell Modal -->
+  <div class="modal-backdrop" id="editModal" onclick="closeModalOnBg(event, 'editModal')">
     <div class="modal">
       <h3 id="modalTitle">Edit Shift</h3>
       <p id="modalSub"></p>
       <div class="preset-grid" id="presetButtons"></div>
       <input type="text" id="modalInput" class="modal-input" placeholder="e.g. 9AM-4PM, 9PM-4AM, OFF, REST" />
       <div class="modal-actions">
-        <button type="button" onclick="closeModal()">Cancel</button>
+        <button type="button" onclick="closeModal('editModal')">Cancel</button>
         <button type="button" class="btn-accent" onclick="saveModal()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Code Share Modal -->
+  <div class="modal-backdrop" id="qrModal" onclick="closeModalOnBg(event, 'qrModal')">
+    <div class="modal">
+      <h3>📱 Team Schedule QR Code</h3>
+      <p>Scan with a phone camera to view the schedule anytime without scrolling group chats.</p>
+      <div class="qr-box">
+        <img id="qrImage" alt="Schedule QR Code" width="190" height="190" />
+        <span style="font-size:0.78rem; font-weight:700;">Scan to Open Roster</span>
+      </div>
+      <div class="qr-url" id="qrUrlText"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-green" onclick="copyPageLink()">🔗 Copy Link</button>
+        <button type="button" class="btn-accent" onclick="closeModal('qrModal')">Done</button>
       </div>
     </div>
   </div>
@@ -276,8 +425,8 @@
     const RATE_KEY = "staff_hourly_rates_v2";
     const SHIFT_LOG_KEY = "dzul_shift_log_v1";
     const RAMADHAN_KEY = "ramadhan_mode_v1";
+    const THEME_KEY = "roster_theme_v1";
 
-    // Hourly-paid staff names (case-insensitive match)
     const HOURLY_STAFF_NAMES = [
       "abang zul",
       "bakhtiar",
@@ -338,6 +487,26 @@
     let hourlyRates = JSON.parse(localStorage.getItem(RATE_KEY)) || {};
     let ramadhanMode = localStorage.getItem(RAMADHAN_KEY) === "true";
     let activeEdit = null;
+
+    function setTheme(themeName) {
+      const valid = ["dark", "dim", "green"].includes(themeName) ? themeName : "dark";
+      document.body.setAttribute("data-theme", valid);
+      localStorage.setItem(THEME_KEY, valid);
+      const sel = document.getElementById("themeSelect");
+      if (sel) sel.value = valid;
+    }
+
+    function openQrModal() {
+      const shareUrl = window.location.href;
+      document.getElementById("qrUrlText").textContent = shareUrl;
+      document.getElementById("qrImage").src =
+        `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=${encodeURIComponent(shareUrl)}`;
+      document.getElementById("qrModal").style.display = "flex";
+    }
+
+    function copyPageLink() {
+      navigator.clipboard.writeText(window.location.href).then(() => alert("Roster link copied!"));
+    }
 
     function getStaffRate(name) {
       if (!isHourlyStaff(name)) return 0;
@@ -413,7 +582,6 @@
       }
     }
 
-    // Parses shift times & calculates dawn-window (04:30 - 07:00) vs standard hours
     function parseShiftRange(text) {
       if (!text) return null;
       const clean = text.trim().toUpperCase();
@@ -447,7 +615,6 @@
       const totalMins = endMins - s.totalMins;
       const hours = +(totalMins / 60).toFixed(2);
 
-      // Calculate overlap with 04:30 (270m) to 07:00 (420m) across day cycles
       const dawnStart = 4 * 60 + 30;
       const dawnEnd = 7 * 60;
       let dawnMins = 0;
@@ -830,15 +997,20 @@
       else if (section === "event") roster.days[colIdx].event = val;
       else if (section === "prog") roster.days[colIdx].prog = val;
       saveState();
-      closeModal();
+      closeModal("editModal");
       render();
     }
 
-    function closeModal() { document.getElementById("editModal").style.display = "none"; activeEdit = null; }
-    function closeModalOnBg(e) { if (e.target.id === "editModal") closeModal(); }
+    function closeModal(id = "editModal") {
+      document.getElementById(id).style.display = "none";
+      if (id === "editModal") activeEdit = null;
+    }
+
+    function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
+
     document.getElementById("modalInput").addEventListener("keydown", e => {
       if (e.key === "Enter") saveModal();
-      if (e.key === "Escape") closeModal();
+      if (e.key === "Escape") closeModal("editModal");
     });
 
     function addStaffPrompt() {
@@ -898,6 +1070,7 @@
       reader.readAsText(file);
     }
 
+    setTheme(localStorage.getItem(THEME_KEY) || "dark");
     render();
     if (WORKER_URL) pullFromCloud();
   </script>
