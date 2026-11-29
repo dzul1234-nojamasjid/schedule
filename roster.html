@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shift Log</title>
   <style>
     :root {
@@ -59,7 +59,6 @@
       font-size: 0.9rem;
     }
 
-    /* Form Card */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -182,7 +181,6 @@
       border: 1px solid rgba(248, 113, 113, 0.3);
     }
 
-    /* Table */
     .table-wrap {
       overflow-x: auto;
       background: var(--card);
@@ -237,7 +235,6 @@
     .badge-Adhoc   { background: rgba(168, 85, 247, 0.2);  color: #c084fc; }
     .badge-ph      { background: rgba(248, 113, 113, 0.2); color: var(--red); margin-left: 4px; }
 
-    /* Summary Box (Matches your existing layout) */
     .summary-card {
       background: var(--card-alt);
       border: 1px solid var(--border);
@@ -298,16 +295,25 @@
       color: var(--muted);
       margin-bottom: 8px;
     }
+
+    .sync-pill {
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      margin-left: 6px;
+    }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>📅 Shift Log</h1>
+    <h1>📅 Shift Log <span class="sync-pill" id="syncStatus">Local Mode</span></h1>
     <select id="monthFilter" class="month-select"></select>
   </header>
 
-  <!-- Add / Edit Shift Form -->
   <div class="card">
     <div class="card-title">
       <span id="formTitle">➕ Add New Shift</span>
@@ -365,7 +371,6 @@
 
   <p class="hint">Tap any shift row below to edit or delete</p>
 
-  <!-- Shift Table -->
   <div class="table-wrap">
     <table>
       <thead>
@@ -382,10 +387,8 @@
     </table>
   </div>
 
-  <!-- Summary Card -->
   <div class="summary-card" id="summaryCard"></div>
 
-  <!-- Backup / Restore -->
   <div class="backup-bar">
     <button type="button" class="btn-secondary" onclick="exportBackup()">⬇️ Backup JSON</button>
     <button type="button" class="btn-secondary" onclick="document.getElementById('importFile').click()">⬆️ Restore JSON</button>
@@ -393,9 +396,10 @@
   </div>
 
   <script>
+    const WORKER_URL = "https://schedule.dzul1234.workers.dev";
     const STORAGE_KEY = 'dzul_shift_log_v1';
+    const DIRTY_KEY = 'dzul_shift_log_dirty_v1';
 
-    // Pre-loaded with your existing November 2026 shifts
     const INITIAL_SHIFTS = [
       { id: '1',  date: '2026-11-01', type: 'Evening', start: '17:30', end: '22:30', ot: 0, ph: false },
       { id: '2',  date: '2026-11-08', type: 'Evening', start: '17:30', end: '22:30', ot: 0, ph: false },
@@ -412,10 +416,26 @@
       { id: '13', date: '2026-11-29', type: 'Adhoc',   start: '07:00', end: '14:00', ot: 0, ph: false }
     ];
 
-    let shifts = JSON.parse(localStorage.getItem(STORAGE_KEY)) || INITIAL_SHIFTS;
+    let shifts = JSON.parse(localStorage.getItem(STORAGE_KEY)) || INITIAL_SHIFTS.slice();
+    let dirty = JSON.parse(localStorage.getItem(DIRTY_KEY)) || { upserts: {}, deletes: [] };
 
     function persist() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(shifts));
+      localStorage.setItem(DIRTY_KEY, JSON.stringify(dirty));
+    }
+
+    function setSyncPill(text, isLive = false) {
+      const el = document.getElementById('syncStatus');
+      el.textContent = text;
+      el.style.color = isLive ? 'var(--green)' : 'var(--accent)';
+    }
+
+    function todayLocal() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
     }
 
     function calcHours(start, end) {
@@ -423,13 +443,12 @@
       const [sh, sm] = start.split(':').map(Number);
       const [eh, em] = end.split(':').map(Number);
       let mins = (eh * 60 + em) - (sh * 60 + sm);
-      if (mins < 0) mins += 24 * 60; // handles overnight shifts
+      if (mins < 0) mins += 24 * 60;
       return +(mins / 60).toFixed(2);
     }
 
     function formatDisplayDate(isoDate) {
       const [y, m, d] = isoDate.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
       const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
       return `${String(d).padStart(2, '0')} ${months[m - 1]} ${y}`;
     }
@@ -455,7 +474,6 @@
       document.getElementById('calcTotal').textContent = `${(base + ot).toFixed(2)} h`;
     }
 
-    // Auto-fill typical times when changing Shift Type (only when adding new shift)
     document.getElementById('shiftType').addEventListener('change', (e) => {
       if (document.getElementById('editId').value) return;
       if (e.target.value === 'Morning') {
@@ -472,7 +490,61 @@
       document.getElementById(id).addEventListener('input', updatePreview);
     });
 
-    function saveShift() {
+    async function pushUpsert(item) {
+      if (!WORKER_URL) { setSyncPill('Local Mode'); return; }
+      try {
+        setSyncPill('Syncing...');
+        const res = await fetch(`${WORKER_URL}/api/shifts`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: item.id,
+            staff_name: item.staff_name || 'Abang Zul',
+            shift_date: item.date,
+            shift_type: item.type,
+            start_time: item.start,
+            end_time: item.end,
+            ot_hours: item.ot || 0,
+            is_ph: !!item.ph,
+            hourly_rate: item.rate ?? null
+          })
+        });
+        if (!res.ok) throw new Error(await res.text());
+        delete dirty.upserts[item.id];
+        setSyncPill('Supabase Live ✓', true);
+        persist();
+      } catch {
+        dirty.upserts[item.id] = item;
+        setSyncPill('Offline (queued)');
+        persist();
+      }
+    }
+
+    async function pushDelete(id) {
+      if (!WORKER_URL) return;
+      try {
+        const res = await fetch(`${WORKER_URL}/api/shifts?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error(await res.text());
+        dirty.deletes = dirty.deletes.filter(x => x !== id);
+        persist();
+      } catch {
+        if (!dirty.deletes.includes(id)) dirty.deletes.push(id);
+        persist();
+      }
+    }
+
+    async function syncQueue() {
+      if (!WORKER_URL) { setSyncPill('Local Mode'); return; }
+      if (!Object.keys(dirty.upserts).length && !dirty.deletes.length) {
+        setSyncPill('Synced', true);
+        return;
+      }
+      setSyncPill('Syncing...');
+      for (const id of [...dirty.deletes]) await pushDelete(id);
+      for (const item of Object.values(dirty.upserts)) await pushUpsert(item);
+    }
+
+    async function saveShift() {
       const editId = document.getElementById('editId').value;
       const date = document.getElementById('shiftDate').value;
       const type = document.getElementById('shiftType').value;
@@ -486,18 +558,22 @@
         return;
       }
 
-      // Error prevention: warn if date already exists when adding a new entry
       const duplicate = shifts.find(s => s.date === date && s.id !== editId);
       if (duplicate) {
         const proceed = confirm(`A ${duplicate.type} shift (${duplicate.start}–${duplicate.end}) is already logged on ${formatDisplayDate(date)}. Do you still want to add another shift on this date?`);
         if (!proceed) return;
       }
 
+      let saved;
       if (editId) {
         const idx = shifts.findIndex(s => s.id === editId);
-        if (idx > -1) shifts[idx] = { id: editId, date, type, start, end, ot, ph };
+        if (idx > -1) {
+          saved = { ...shifts[idx], date, type, start, end, ot, ph };
+          shifts[idx] = saved;
+        }
       } else {
-        shifts.push({ id: Date.now().toString(), date, type, start, end, ot, ph });
+        saved = { id: Date.now().toString(), date, type, start, end, ot, ph };
+        shifts.push(saved);
       }
 
       shifts.sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
@@ -505,6 +581,8 @@
       populateMonthFilter(date.slice(0, 7));
       resetForm();
       render();
+
+      if (saved) await pushUpsert(saved);
     }
 
     function editShift(id) {
@@ -528,7 +606,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function deleteShift() {
+    async function deleteShift() {
       const editId = document.getElementById('editId').value;
       if (!editId) return;
       if (!confirm('Delete this shift entry?')) return;
@@ -538,12 +616,12 @@
       populateMonthFilter();
       resetForm();
       render();
+      await pushDelete(editId);
     }
 
     function resetForm() {
       document.getElementById('editId').value = '';
-      const today = new Date().toISOString().split('T')[0];
-      document.getElementById('shiftDate').value = today;
+      document.getElementById('shiftDate').value = todayLocal();
       document.getElementById('shiftType').value = 'Adhoc';
       document.getElementById('startTime').value = '07:00';
       document.getElementById('endTime').value = '14:00';
@@ -562,7 +640,7 @@
       const select = document.getElementById('monthFilter');
       const current = preferMonth || select.value;
       const monthsSet = new Set(shifts.map(s => s.date.slice(0, 7)));
-      monthsSet.add(new Date().toISOString().slice(0, 7));
+      monthsSet.add(todayLocal().slice(0, 7));
 
       const sortedMonths = Array.from(monthsSet).sort().reverse();
       const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -574,6 +652,8 @@
 
       if (current && (sortedMonths.includes(current) || current === 'ALL')) {
         select.value = current;
+      } else if (sortedMonths.length) {
+        select.value = sortedMonths[0];
       }
     }
 
@@ -608,7 +688,6 @@
         }).join('');
       }
 
-      // Compute Summary Stats
       const uniqueDays = new Set(filtered.map(s => s.date)).size;
       const stats = { Morning: { count: 0, hrs: 0 }, Evening: { count: 0, hrs: 0 }, Adhoc: { count: 0, hrs: 0 } };
       let totalBase = 0;
@@ -630,8 +709,9 @@
       const totalHrs = totalBase + totalOT;
       const avgPerDay = uniqueDays ? (totalHrs / uniqueDays) : 0;
 
-      // YTD 2026 Stats
-      const yearStr = filter === 'ALL' ? '2026' : filter.slice(0, 4);
+      const yearStr = filter === 'ALL'
+        ? String(new Date().getFullYear())
+        : filter.slice(0, 4);
       const ytdShifts = shifts.filter(s => s.date.startsWith(yearStr));
       const ytdHrs = ytdShifts.reduce((acc, s) => acc + calcHours(s.start, s.end) + (s.ot || 0), 0);
 
@@ -659,7 +739,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `shift-log-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `shift-log-backup-${todayLocal()}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -673,6 +753,7 @@
           const data = JSON.parse(e.target.result);
           if (Array.isArray(data)) {
             shifts = data;
+            dirty = { upserts: {}, deletes: [] };
             persist();
             populateMonthFilter();
             render();
@@ -687,11 +768,12 @@
       reader.readAsText(file);
     }
 
-    // Initialize
     persist();
     populateMonthFilter('2026-11');
     resetForm();
     render();
+    syncQueue();
+    window.addEventListener('online', syncQueue);
   </script>
 </body>
 </html>
