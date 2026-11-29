@@ -274,41 +274,20 @@
       margin-bottom: 12px;
     }
 
+    /* Help Modal specific */
+    .help-content { text-align: left; font-size: 0.85rem; line-height: 1.5; color: var(--text); }
+    .help-content h4 { color: var(--accent); margin-top: 12px; margin-bottom: 4px; font-size: 0.9rem; }
+    .help-content ul { margin-left: 20px; margin-bottom: 12px; }
+    .help-content li { margin-bottom: 4px; }
+
     @page { size: landscape; margin: 8mm; }
 
     @media print {
-      body {
-        background: #ffffff !important;
-        color: #111827 !important;
-        padding: 0 !important;
-        max-width: 100% !important;
-        font-size: 9pt !important;
-      }
-
-      .toolbar, .footer-bar, .modal-backdrop, .no-print, #focusCard {
-        display: none !important;
-      }
-
-      header {
-        background: #ffffff !important;
-        margin-bottom: 6px !important;
-        padding: 6px 0 !important;
-        border-radius: 0 !important;
-        border: none !important;
-        border-bottom: 1px solid #cbd5e1 !important;
-      }
-
+      body { background: #ffffff !important; color: #111827 !important; padding: 0 !important; max-width: 100% !important; font-size: 9pt !important; }
+      .toolbar, .footer-bar, .modal-backdrop, .no-print, #focusCard { display: none !important; }
+      header { background: #ffffff !important; margin-bottom: 6px !important; padding: 6px 0 !important; border-radius: 0 !important; border: none !important; border-bottom: 1px solid #cbd5e1 !important; }
       header h1 { font-size: 12pt !important; }
-
-      .table-wrap {
-        overflow: visible !important;
-        background: #ffffff !important;
-        border: 1px solid #94a3b8 !important;
-        border-radius: 6px !important;
-        margin-bottom: 8px !important;
-        break-inside: avoid;
-      }
-
+      .table-wrap { overflow: visible !important; background: #ffffff !important; border: 1px solid #94a3b8 !important; border-radius: 6px !important; margin-bottom: 8px !important; break-inside: avoid; }
       table { min-width: 0 !important; width: 100% !important; font-size: 7.5pt !important; }
       th, td { padding: 3px 4px !important; border: 1px solid #cbd5e1 !important; color: #111827 !important; background: #ffffff !important; }
       th { background: #f1f5f9 !important; font-weight: 700 !important; }
@@ -339,11 +318,9 @@
       
       <button type="button" id="lockBtn" class="btn-lock" onclick="toggleLock()">🔒 Unlock to Edit</button>
       
-      <!-- Shift Log hidden from public view -->
-      <!-- <a class="btn-link" href="./roster" title="Open Shift Log">🕒 Shift Log</a> -->
-      
       <button type="button" onclick="openQrModal()">📱 QR Code</button>
       <button type="button" onclick="window.print()">🖨️ Print PDF</button>
+      <button type="button" onclick="openHelpModal()">❓ Help</button>
       
       <!-- Admin Buttons (Hidden by default) -->
       <button type="button" class="btn-purple edit-only" onclick="toggleRamadhanMode()">🌙 Ramadhan</button>
@@ -385,7 +362,7 @@
     Weekly Staff Roster System • Crafted by <strong>dzul art</strong>
   </footer>
 
-  <!-- Modals -->
+  <!-- Edit Modal -->
   <div class="modal-backdrop" id="editModal" onclick="closeModalOnBg(event, 'editModal')">
     <div class="modal">
       <h3 id="modalTitle">Edit Shift</h3>
@@ -399,6 +376,7 @@
     </div>
   </div>
 
+  <!-- QR Modal -->
   <div class="modal-backdrop" id="qrModal" onclick="closeModalOnBg(event, 'qrModal')">
     <div class="modal">
       <h3>📱 Team Schedule QR Code</h3>
@@ -411,6 +389,37 @@
       <div class="modal-actions">
         <button type="button" class="btn-green" onclick="copyPageLink()">🔗 Copy Link</button>
         <button type="button" class="btn-accent" onclick="closeModal('qrModal')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HELP Modal -->
+  <div class="modal-backdrop" id="helpModal" onclick="closeModalOnBg(event, 'helpModal')">
+    <div class="modal" style="max-width: 500px;">
+      <h3>❓ System Guide</h3>
+      <div class="help-content">
+        <h4>👥 For Everyone (View Mode)</h4>
+        <ul>
+          <li><strong>📱 QR Code:</strong> Shows a QR code to share this roster with the team.</li>
+          <li><strong>🖨️ Print PDF:</strong> Prints the schedule in a clean layout.</li>
+          <li><strong>Staff Filter:</strong> Use the dropdown to see just one person's schedule.</li>
+        </ul>
+
+        <h4>🔒 For Admin (Unlocked Mode)</h4>
+        <ul>
+          <li><strong>Unlock to Edit:</strong> Click the 🔒 button to type your PIN and edit the roster.</li>
+          <li><strong>Editing Shifts:</strong> Click any cell to type a time (e.g. <code>9AM-5PM</code>) or <code>OFF</code>. Click the headers (e.g. "Monday 11/30") to edit the Event or Program text.</li>
+          <li><strong>🌙 Ramadhan Mode:</strong> Adds special overnight presets and activates the 4:30am-7am $12/hr rate logic.</li>
+          <li><strong>🔄 Pull Cloud:</strong> Downloads the latest saved data from the database (overwrites what's on screen).</li>
+          <li><strong>+ Staff:</strong> Adds a new blank row for a new employee.</li>
+          <li><strong>Next Week →:</strong> Automatically shifts all dates by +7 days and clears events/programs for the new week.</li>
+        </ul>
+
+        <h4>⚠️ Auto-checks OFF/REST conflicts</h4>
+        <p style="font-size:0.8rem; color:var(--muted);">If you assign someone as Duty Officer but they are marked OFF/REST on that day, a red warning banner will appear at the top and the cell will turn red.</p>
+      </div>
+      <div class="modal-actions" style="margin-top: 16px;">
+        <button type="button" class="btn-accent" onclick="closeModal('helpModal')">Understood</button>
       </div>
     </div>
   </div>
@@ -476,10 +485,9 @@
       return HOURLY_STAFF_NAMES.some(h => lower === h || lower.startsWith(h + " "));
     }
 
+    // FIX: Sorts by the exact order they appear in the 'roster.staff' array, NOT alphabetically.
     function getSortedStaffIndices() {
-      return roster.staff
-        .map((person, idx) => ({ person, idx }))
-        .sort((a, b) => a.person.name.localeCompare(b.person.name, undefined, { sensitivity: "base" }));
+      return roster.staff.map((person, idx) => ({ person, idx }));
     }
 
     function toggleLock() {
@@ -540,15 +548,14 @@
             document.getElementById("lockBtn").className = "btn-unlock";
             setSyncPill("Supabase Live ✓", true);
             render();
-            pullFromCloud(); // Pull updates on load
+            pullFromCloud(); 
           } else {
             localStorage.removeItem(AUTH_KEY);
             adminPin = null;
-            applyAuthState(); // Re-run as locked
+            applyAuthState(); 
           }
         });
       } else {
-        // Default locked state for staff/public
         isLocked = true;
         document.body.classList.add("locked");
         document.querySelectorAll(".edit-only").forEach(el => el.style.display = "none");
@@ -556,7 +563,6 @@
         document.getElementById("lockBtn").className = "btn-lock";
         render();
 
-        // Staff still need to see the latest live data, so we pull it once silently
         setSyncPill("Pulling latest...");
         try {
           const res = await fetch(`${WORKER_URL}/api/roster?week=${encodeURIComponent(getWeekId())}`);
@@ -593,6 +599,10 @@
       document.getElementById("qrImage").src =
         `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=${encodeURIComponent(shareUrl)}`;
       document.getElementById("qrModal").style.display = "flex";
+    }
+
+    function openHelpModal() {
+      document.getElementById("helpModal").style.display = "flex";
     }
 
     function copyPageLink() {
@@ -767,7 +777,7 @@
       const sel = document.getElementById("staffFilter");
       const prev = sel.value;
       const sorted = getSortedStaffIndices();
-      sel.innerHTML = `<option value="ALL">👥 All Staff (A–Z)</option>` +
+      sel.innerHTML = `<option value="ALL">👥 All Staff</option>` +
         sorted.map(({ person, idx }) => `<option value="${idx}">${person.name}</option>`).join("");
       if (prev === "ALL" || roster.staff[prev]) sel.value = prev;
     }
@@ -898,10 +908,11 @@
               if (h > 0 || c === "AM" || c === "PM") shifts++;
               hrs += h;
             });
-            if (pay > 0) {
-              cell.innerHTML = `${hrs.toFixed(1)}h <span style="color:var(--amber); font-size:0.76rem;">(${pay.toFixed(0)})</span>`;
+            // FIX: Only show hours for part-timers
+            if (isHourlyStaff(person.name)) {
+              cell.innerHTML = `${hrs.toFixed(1)}h`;
             } else {
-              cell.innerHTML = `${hrs.toFixed(1)}h <span style="color:var(--muted); font-weight:400;">(${shifts})</span>`;
+              cell.innerHTML = `${shifts} shifts`;
             }
           }
         }
@@ -942,7 +953,9 @@
 
       const sortedRows = getSortedStaffIndices();
       const table = document.getElementById("rosterTable");
-      let html = `<thead><tr><th class="staff-col">NAME OF STAFF (A–Z)</th>`;
+      
+      // FIX: Header changed to match boss's request
+      let html = `<thead><tr><th class="staff-col">NAME OF STAFF</th>`;
       roster.days.forEach((d, idx) => {
         html += `
           <th class="editable" onclick="openModal('event', 0, ${idx})">
@@ -971,13 +984,12 @@
           html += `<td class="editable ${getCellClass(val)}" onclick="openModal('staff', ${rIdx}, ${cIdx})">${val || ""}</td>`;
         });
 
+        // FIX: Total logic refined based on full-timer vs part-timer
         let totalLabel = "—";
-        if (isHourlyStaff(person.name) && rowPay > 0) {
-          totalLabel = `${rowHrs.toFixed(1)}h <span style="color:var(--amber); font-size:0.76rem;">(${rowPay.toFixed(0)})</span>`;
-        } else if (rowHrs > 0) {
-          totalLabel = `${rowHrs.toFixed(1)}h <span style="color:var(--muted); font-weight:400;">(${shiftCount})</span>`;
-        } else if (shiftCount > 0) {
-          totalLabel = `${shiftCount} shifts`;
+        if (isHourlyStaff(person.name)) {
+          if (rowHrs > 0) totalLabel = `${rowHrs.toFixed(1)}h`;
+        } else {
+          if (shiftCount > 0) totalLabel = `${shiftCount} shifts`;
         }
 
         html += `<td class="total-col">${totalLabel}</td></tr>`;
@@ -1139,7 +1151,7 @@
     }
 
     setTheme(localStorage.getItem(THEME_KEY) || "dim");
-    applyAuthState(); // This handles pulling the data AND locking the screen on load
+    applyAuthState();
   </script>
 </body>
 </html>
