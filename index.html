@@ -1096,7 +1096,16 @@
 
     function cloneNextWeek() {
       if (isLocked) return;
-      if (!confirm("Advance dates by +7 days for next week? (Export JSON first to archive this week.)")) return;
+      
+      // 1. Automatically trigger the backup export
+      exportJSON(); 
+
+      // 2. Ask for confirmation
+      if (!confirm("Backup downloaded! Advance dates by +7 days and start with a blank schedule for next week?")) {
+        return;
+      }
+
+      // 3. Advance dates and clear data
       const yr = roster.year || 2026;
       roster.days.forEach(d => {
         const [m, day] = d.date.split("/").map(Number);
@@ -1108,6 +1117,18 @@
         d.event = "";
         d.prog = "";
       });
+
+      // 4. Clear all shifts to give a blank table
+      roster.staff.forEach(person => {
+        person.shifts = ["", "", "", "", "", "", ""];
+      });
+      
+      // 5. Clear Duty Officers
+      ["AM", "PM"].forEach(slot => {
+        roster.dutyOfficer[slot] = ["", "", "", "", "", "", ""];
+      });
+
+      // 6. Save and re-render
       saveState();
       render();
     }
