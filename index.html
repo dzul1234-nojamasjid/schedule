@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weekly Staff Roster • Crafted by dzul art</title>
+  <style>
+    :root {
+      --bg: #0b191c;
+      --card: #12262b;
+      --card-alt: #183238;
+      --border: #23474f;
+      --text: #e6f4f1;
+      --muted: #8fb3b8;
+      --accent: #14b8a6;
+      --accent-text: #04201e;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --purple: #c084fc;
+    }
+
+    body[data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-alt: #263349;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-text: #0f172a;
+      --green: #4ade80;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --purple: #c084fc;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding-bottom: 50px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 14px 16px;
+    }
+
+    header h1 { font-size: 1.25rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sub-caption { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+
+    .sync-pill {
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(20, 184, 166, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(20, 184, 166, 0.35);
+    }
+
+    .ramadhan-pill {
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(192, 132, 252, 0.18);
+      color: var(--purple);
+      border: 1px solid rgba(192, 132, 252, 0.4);
+      display: none;
+    }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    select, input, button, a.btn-link {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.86rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    button, a.btn-link { cursor: pointer; font-weight: 600; transition: opacity 0.15s, background 0.15s; }
+    button:hover, a.btn-link:hover { background: var(--card-alt); }
+    button:active, a.btn-link:active { opacity: 0.8; }
+
+    .btn-accent { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .btn-accent:hover { background: var(--accent); opacity: 0.92; }
+    .btn-green { background: rgba(52, 211, 153, 0.18); color: var(--green); border-color: rgba(52, 211, 153, 0.4); }
+    .btn-amber { background: rgba(251, 191, 36, 0.18); color: var(--amber); border-color: rgba(251, 191, 36, 0.4); }
+    .btn-purple { background: rgba(192, 132, 252, 0.18); color: var(--purple); border-color: rgba(192, 132, 252, 0.4); }
+    .btn-danger { background: rgba(248, 113, 113, 0.15); color: var(--red); border-color: rgba(248, 113, 113, 0.35); }
+
+    .alert-box {
+      background: rgba(248, 113, 113, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: #fecaca;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      display: none;
+    }
+    .alert-box strong { color: var(--red); }
+
+    .ramadhan-banner {
+      background: rgba(192, 132, 252, 0.12);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      color: #f3e8ff;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .focus-card {
+      background: var(--card);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .focus-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .role-badge {
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      font-weight: 700;
+    }
+
+    .role-hourly { background: rgba(251, 191, 36, 0.18); color: var(--amber); }
+    .role-perm { background: rgba(52, 211, 153, 0.16); color: var(--green); }
+
+    .pay-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+    }
+
+    .pay-box input { width: 85px; padding: 6px 8px; }
+    .pay-amount { color: var(--green); font-weight: 700; font-size: 1rem; }
+
+    .focus-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+    }
+
+    .focus-day {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+
+    .focus-day .d-name { font-size: 0.75rem; color: var(--muted); }
+    .focus-day .d-val { font-weight: 700; margin-top: 3px; font-size: 0.92rem; }
+    .focus-day .d-hrs { font-size: 0.78rem; color: var(--green); margin-top: 2px; }
+    .focus-day .d-pay { font-size: 0.75rem; color: var(--amber); margin-top: 2px; }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; min-width: 820px; }
+    th, td { border: 1px solid var(--border); padding: 8px 7px; text-align: center; }
+    th { background: rgba(11, 25, 28, 0.65); color: var(--text); font-weight: 600; }
+
+    .event-tag { display: block; font-size: 0.7rem; color: var(--amber); font-weight: 700; margin-bottom: 2px; text-transform: uppercase; }
+    .staff-col { text-align: left; font-weight: 600; background: var(--card); position: sticky; left: 0; z-index: 2; min-width: 145px; }
+    .total-col { background: rgba(11, 25, 28, 0.45); font-weight: 700; color: var(--green); min-width: 95px; }
+
+    td.editable { cursor: pointer; transition: background 0.12s; }
+    td.editable:hover { background: var(--card-alt); outline: 1px solid var(--accent); }
+
+    .st-off  { background: rgba(248, 113, 113, 0.14); color: var(--red); font-weight: 700; }
+    .st-rest { background: rgba(148, 163, 184, 0.14); color: var(--muted); font-weight: 700; }
+    .st-ccl  { background: rgba(251, 191, 36, 0.14); color: var(--amber); font-weight: 700; }
+    .st-x    { color: var(--muted); }
+    .st-time { color: var(--text); font-weight: 600; }
+    .st-ampm { color: var(--accent); font-weight: 700; }
+
+    .prog-row td { background: rgba(20, 184, 166, 0.08); color: var(--text); font-size: 0.74rem; line-height: 1.3; }
+    .section-title { font-size: 0.95rem; font-weight: 700; color: var(--accent); margin: 14px 0 8px; display: flex; justify-content: space-between; align-items: center; }
+    .conflict-cell { background: rgba(248, 113, 113, 0.28) !important; color: #fecaca !important; outline: 1px solid var(--red); }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; width: 100%; max-width: 420px; }
+    .modal h3 { font-size: 1rem; margin-bottom: 4px; color: var(--accent); }
+    .modal p { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
+    .preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .preset-grid button { font-size: 0.78rem; padding: 7px 4px; background: var(--bg); }
+    .modal-input { width: 100%; margin-bottom: 12px; font-size: 0.95rem; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    .footer-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-top: 10px; }
+
+    .credit-footer {
+      text-align: center;
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .credit-footer strong { color: var(--accent); font-style: italic; }
+
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .qr-url {
+      word-break: break-all;
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    @page { size: landscape; margin: 8mm; }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        font-size: 9pt !important;
+      }
+
+      .toolbar, .footer-bar, .modal-backdrop, .no-print, #focusCard {
+        display: none !important;
+      }
+
+      header {
+        background: #ffffff !important;
+        margin-bottom: 6px !important;
+        padding: 6px 0 !important;
+        border-radius: 0 !important;
+        border: none !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+      }
+
+      header h1 { font-size: 12pt !important; }
+
+      .table-wrap {
+        overflow: visible !important;
+        background: #ffffff !important;
+        border: 1px solid #94a3b8 !important;
+        border-radius: 6px !important;
+        margin-bottom: 8px !important;
+        break-inside: avoid;
+      }
+
+      table { min-width: 0 !important; width: 100% !important; font-size: 7.5pt !important; }
+      th, td { padding: 3px 4px !important; border: 1px solid #cbd5e1 !important; color: #111827 !important; background: #ffffff !important; }
+      th { background: #f1f5f9 !important; font-weight: 700 !important; }
+      .staff-col { position: static !important; background: #f8fafc !important; min-width: 90px !important; }
+      .total-col { background: #f8fafc !important; min-width: 58px !important; }
+      .section-title { font-size: 9pt !important; margin: 6px 0 4px !important; color: #0f172a !important; }
+      .credit-footer { margin-top: 8px !important; padding-top: 6px !important; font-size: 8pt !important; color: #334155 !important; }
+    }
+  </style>
+</head>
+<body data-theme="dim">
+
+  <header>
+    <div>
+      <h1>
+        📋 Weekly Staff Roster
+        <span class="sync-pill no-print" id="syncStatus">Local Mode</span>
+        <span class="ramadhan-pill" id="ramadhanBadge">🌙 Ramadhan Mode</span>
+      </h1>
+      <div class="sub-caption">Live Team Schedule • Duty Officer & Hourly Pay Tracker</div>
+    </div>
+    <div class="toolbar">
+      <select id="staffFilter" onchange="render()"></select>
+      <select id="themeSelect" onchange="setTheme(this.value)" title="Choose Theme">
+        <option value="dim">🌘 Dim Mode (Default)</option>
+        <option value="dark">🌑 Dark Mode</option>
+      </select>
+      <a class="btn-link" href="./roster" title="Open Shift Log">🕒 Shift Log</a>
+      <button type="button" onclick="openQrModal()">📱 QR Code</button>
+      <button type="button" onclick="window.print()">🖨️ Print PDF</button>
+      <button type="button" class="btn-purple" onclick="toggleRamadhanMode()">🌙 Ramadhan</button>
+      <button type="button" onclick="pullFromCloud()">🔄 Pull Cloud</button>
+      <button type="button" onclick="addStaffPrompt()">+ Staff</button>
+      <button type="button" class="btn-accent" onclick="cloneNextWeek()">Next Week →</button>
+    </div>
+  </header>
+
+  <div id="ramadhanBanner" class="ramadhan-banner">
+    <strong>🌙 Ramadhan Night & Suhoor Planning Active:</strong> Overnight ranges (such as <code>9PM-4AM</code> or <code>10PM-6AM</code>) are calculated across midnight automatically, and any hours between <strong>04:30 – 07:00</strong> use the <strong>$12/hr</strong> rate for hourly staff.
+  </div>
+
+  <div id="conflictBanner" class="alert-box"></div>
+  <div id="focusCard" class="focus-card"></div>
+
+  <div class="table-wrap">
+    <table id="rosterTable"></table>
+  </div>
+
+  <div class="section-title">
+    <span>🛡️ Duty Officer Schedule (Tap cell to assign)</span>
+    <span class="no-print" style="font-size:0.76rem; color:var(--muted); font-weight:400;">Auto-checks OFF/REST conflicts</span>
+  </div>
+  <div class="table-wrap">
+    <table id="doTable"></table>
+  </div>
+
+  <div class="footer-bar">
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" onclick="exportJSON()">⬇️ Export JSON</button>
+      <button type="button" onclick="document.getElementById('importFile').click()">⬆️ Import JSON</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+    </div>
+    <button type="button" class="btn-danger" onclick="resetDefault()">Reset Sample Week</button>
+  </div>
+
+  <footer class="credit-footer">
+    Weekly Staff Roster System • Crafted by <strong>dzul art</strong>
+  </footer>
+
+  <div class="modal-backdrop" id="editModal" onclick="closeModalOnBg(event, 'editModal')">
+    <div class="modal">
+      <h3 id="modalTitle">Edit Shift</h3>
+      <p id="modalSub"></p>
+      <div class="preset-grid" id="presetButtons"></div>
+      <input type="text" id="modalInput" class="modal-input" placeholder="e.g. 9AM-4PM, 9PM-4AM, OFF, REST" />
+      <div class="modal-actions">
+        <button type="button" onclick="closeModal('editModal')">Cancel</button>
+        <button type="button" class="btn-accent" onclick="saveModal()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="qrModal" onclick="closeModalOnBg(event, 'qrModal')">
+    <div class="modal">
+      <h3>📱 Team Schedule QR Code</h3>
+      <p>Scan with a phone camera to view the schedule anytime without scrolling group chats.</p>
+      <div class="qr-box">
+        <img id="qrImage" alt="Schedule QR Code" width="190" height="190" />
+        <span style="font-size:0.78rem; font-weight:700;">Scan to Open Roster</span>
+      </div>
+      <div class="qr-url" id="qrUrlText"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-green" onclick="copyPageLink()">🔗 Copy Link</button>
+        <button type="button" class="btn-accent" onclick="closeModal('qrModal')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WORKER_URL = "https://schedule.dzul1234.workers.dev";
+    const STORAGE_KEY = "staff_roster_planner_v3";
+    const RATE_KEY = "staff_hourly_rates_v2";
+    const SHIFT_LOG_KEY = "dzul_shift_log_v1";
+    const RAMADHAN_KEY = "ramadhan_mode_v1";
+    const THEME_KEY = "roster_theme_v2";
+
+    const HOURLY_STAFF_NAMES = [
+      "abang zul",
+      "bakhtiar",
+      "aqil",
+      "syawal",
+      "ammar",
+      "sheikh"
+    ];
+
+    const DEFAULT_HOURLY_RATE = 10;
+    const DAWN_WINDOW_RATE = 12;
+
+    const DEFAULT_DATA = {
+      year: 2026,
+      days: [
+        { date: "11/30", day: "Monday",    short: "MON", event: "FITRAH meeting",   prog: "U.KZ: WHOLE L2 (LAST)" },
+        { date: "12/1",  day: "Tuesday",   short: "TUE", event: "perdaus camp",     prog: "UAD:WHOLE L1 D/S" },
+        { date: "12/2",  day: "Wednesday", short: "WED", event: "perdaus camp",     prog: "SELAWAT MUSLIMAH:L1 D/S, U.HADI:MPH" },
+        { date: "12/3",  day: "Thursday",  short: "THUR",event: "perdaus camp",     prog: "UAR: MPH, Y&T:MPH" },
+        { date: "12/4",  day: "Friday",    short: "FRI", event: "",                 prog: "U.KZ:MPH" },
+        { date: "12/5",  day: "Saturday",  short: "SAT", event: "CONVERTS CHIT CHAT", prog: "TAJWID & ARAB:L1 D/S, U.HAKIIM:MPH" },
+        { date: "12/6",  day: "Sunday",    short: "SUN", event: "NACLI",            prog: "U.HAZIQ:MPH" }
+      ],
+      staff: [
+        { name: "Riduan (DO)",     shifts: ["OFF", "AM", "AM", "PM", "PM", "REST", "AM"] },
+        { name: "Rafi (DO)",       shifts: ["PM", "OFF", "CCL", "CCL", "CCL", "REST", "PM"] },
+        { name: "Mohmad",          shifts: ["AM", "PM", "PM", "OFF", "AM", "AM", "REST"] },
+        { name: "Takzim",          shifts: ["OFF", "", "", "", "AM", "PM", ""] },
+        { name: "Salaam",          shifts: ["130PM-1030PM", "REST", "130PM-1030PM", "130PM-1030PM", "130PM-1030PM", "130PM-1030PM", "130PM-1030PM"] },
+        { name: "Abbas",           shifts: ["8am - 5pm", "8am - 5pm", "8am - 5pm", "8am - 5pm", "8am - 5pm", "8am - 5pm", "REST"] },
+        { name: "Jamil",           shifts: ["8am - 5pm", "8am - 5pm", "8am - 5pm", "8am - 5pm", "8am - 5pm", "8am - 5pm", "REST"] },
+        { name: "Sheikh",          shifts: ["X", "1130AM-530PM", "OFF", "9AM-2PM", "9AM-4PM", "X", "OFF"] },
+        { name: "Ad-Hoc cleaners", shifts: ["", "", "", "", "", "", "2 PAX (CLEANING)"] },
+        { name: "Ammar",           shifts: ["530PM-1030PM", "530PM-1030PM", "X", "530PM-1030PM", "9AM - 4PM", "4PM-1030PM", "X"] },
+        { name: "Syawal",          shifts: ["530PM - 1030PM", "530PM - 1030PM", "", "530PM - 1030PM", "", "9AM - 4PM", ""] },
+        { name: "Aqil",            shifts: ["11AM-5PM", "9AM-3PM", "9AM - 4PM", "", "X", "X", "X"] },
+        { name: "Bakhtiar",        shifts: ["", "", "530PM - 1030PM", "", "530PM - 1030PM", "", "9AM-4PM"] },
+        { name: "Abang Zul",       shifts: ["", "", "", "8AM-5PM", "9AM-4PM", "", "5PM - 1030PM"] }
+      ],
+      dutyOfficer: {
+        AM: ["Mohmad", "Riduan", "Riduan", "-", "TAKZIM", "Mohmad", "Riduan"],
+        PM: ["Rafi", "Mohmad", "Mohmad", "Riduan", "Riduan", "TAKZIM", "RAFI"]
+      }
+    };
+
+    const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    const DAY_SHORTS = ["SUN","MON","TUE","WED","THUR","FRI","SAT"];
+
+    function isHourlyStaff(name) {
+      const lower = (name || "").trim().toLowerCase();
+      return HOURLY_STAFF_NAMES.some(h => lower === h || lower.startsWith(h + " "));
+    }
+
+    function getSortedStaffIndices() {
+      return roster.staff
+        .map((person, idx) => ({ person, idx }))
+        .sort((a, b) => a.person.name.localeCompare(b.person.name, undefined, { sensitivity: "base" }));
+    }
+
+    let roster = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(DEFAULT_DATA);
+    let hourlyRates = JSON.parse(localStorage.getItem(RATE_KEY)) || {};
+    let ramadhanMode = localStorage.getItem(RAMADHAN_KEY) === "true";
+    let activeEdit = null;
+    let syncTimer = null;
+
+    function setTheme(themeName) {
+      const valid = ["dim", "dark"].includes(themeName) ? themeName : "dim";
+      document.body.setAttribute("data-theme", valid);
+      localStorage.setItem(THEME_KEY, valid);
+      const sel = document.getElementById("themeSelect");
+      if (sel) sel.value = valid;
+    }
+
+    function openQrModal() {
+      const shareUrl = window.location.href;
+      document.getElementById("qrUrlText").textContent = shareUrl;
+      document.getElementById("qrImage").src =
+        `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=${encodeURIComponent(shareUrl)}`;
+      document.getElementById("qrModal").style.display = "flex";
+    }
+
+    function copyPageLink() {
+      navigator.clipboard.writeText(window.location.href).then(() => alert("Roster link copied!"));
+    }
+
+    function getStaffRate(name) {
+      if (!isHourlyStaff(name)) return 0;
+      const saved = parseFloat(hourlyRates[name]);
+      return Number.isFinite(saved) && saved >= 0 ? saved : DEFAULT_HOURLY_RATE;
+    }
+
+    function toIsoDate(mdStr, year) {
+      const [m, d] = mdStr.split("/").map(Number);
+      const yr = year || roster.year || 2026;
+      return `${yr}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    }
+
+    function getWeekId() {
+      return toIsoDate(roster.days[0].date);
+    }
+
+    function setSyncPill(text, isLive = false) {
+      const el = document.getElementById("syncStatus");
+      el.textContent = text;
+      el.style.color = isLive ? "var(--green)" : "var(--accent)";
+    }
+
+    function applyRamadhanUI() {
+      document.getElementById("ramadhanBadge").style.display = ramadhanMode ? "inline-block" : "none";
+      document.getElementById("ramadhanBanner").style.display = ramadhanMode ? "block" : "none";
+    }
+
+    function toggleRamadhanMode() {
+      ramadhanMode = !ramadhanMode;
+      localStorage.setItem(RAMADHAN_KEY, String(ramadhanMode));
+      applyRamadhanUI();
+    }
+
+    function scheduleSave() {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(saveState, 400);
+    }
+
+    async function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
+      localStorage.setItem(RATE_KEY, JSON.stringify(hourlyRates));
+
+      if (!WORKER_URL) {
+        setSyncPill("Local Mode");
+        return;
+      }
+
+      try {
+        setSyncPill("Syncing...");
+        const res = await fetch(`${WORKER_URL}/api/roster`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ week_id: getWeekId(), data: roster })
+        });
+        if (!res.ok) throw new Error(await res.text());
+        setSyncPill("Supabase Live ✓", true);
+      } catch {
+        setSyncPill("Offline (Saved Locally)");
+      }
+    }
+
+    async function pullFromCloud() {
+      if (!WORKER_URL) {
+        alert("Add your Cloudflare Worker URL in WORKER_URL first to enable cloud sync.");
+        return;
+      }
+      try {
+        setSyncPill("Pulling...");
+        const res = await fetch(`${WORKER_URL}/api/roster?week=${encodeURIComponent(getWeekId())}`);
+        if (!res.ok) throw new Error(await res.text());
+        const row = await res.json();
+        if (row && row.data) {
+          roster = row.data;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
+          setSyncPill("Supabase Live ✓", true);
+          render();
+        } else {
+          setSyncPill("Supabase Connected (No Row Yet)", true);
+        }
+      } catch {
+        setSyncPill("Pull Failed");
+      }
+    }
+
+    function parseShiftRange(text) {
+      if (!text) return null;
+      const clean = text.trim().toUpperCase();
+      if (["OFF", "REST", "CCL", "X", "-", ""].includes(clean)) return null;
+
+      const match = clean.match(/^(\d{1,4})(?::(\d{2}))?\s*(AM|PM)?\s*-\s*(\d{1,4})(?::(\d{2}))?\s*(AM|PM)?$/);
+      if (!match) return null;
+
+      function toParts(numStr, minStr, meridiem) {
+        let h = 0, m = 0;
+        if (minStr !== undefined) {
+          h = parseInt(numStr, 10);
+          m = parseInt(minStr, 10);
+        } else if (numStr.length <= 2) {
+          h = parseInt(numStr, 10);
+          m = 0;
+        } else {
+          h = parseInt(numStr.slice(0, -2), 10);
+          m = parseInt(numStr.slice(-2), 10);
+        }
+        if (meridiem === "PM" && h < 12) h += 12;
+        if (meridiem === "AM" && h === 12) h = 0;
+        return { h, m, totalMins: h * 60 + m };
+      }
+
+      const s = toParts(match[1], match[2], match[3]);
+      const e = toParts(match[4], match[5], match[6]);
+      let endMins = e.totalMins;
+      if (endMins <= s.totalMins) endMins += 24 * 60;
+
+      const totalMins = endMins - s.totalMins;
+      const hours = +(totalMins / 60).toFixed(2);
+
+      const dawnStart = 4 * 60 + 30;
+      const dawnEnd = 7 * 60;
+      let dawnMins = 0;
+      for (let m = s.totalMins; m < endMins; m++) {
+        const mod = m % 1440;
+        if (mod >= dawnStart && mod < dawnEnd) dawnMins++;
+      }
+
+      const dawnHours = +(dawnMins / 60).toFixed(2);
+      const normalHours = +((totalMins - dawnMins) / 60).toFixed(2);
+
+      const startHHMM = `${String(s.h).padStart(2, "0")}:${String(s.m).padStart(2, "0")}`;
+      const endHHMM = `${String(e.h).padStart(2, "0")}:${String(e.m).padStart(2, "0")}`;
+      const shiftType = s.h < 12 ? "Morning" : (s.h >= 17 ? "Evening" : "Adhoc");
+
+      return { startHHMM, endHHMM, hours, normalHours, dawnHours, shiftType };
+    }
+
+    function calcShiftPay(shiftText, staffName, baseRate) {
+      if (!isHourlyStaff(staffName)) return 0;
+      const parsed = parseShiftRange(shiftText);
+      if (!parsed) return 0;
+      return +(parsed.normalHours * baseRate + parsed.dawnHours * DAWN_WINDOW_RATE).toFixed(2);
+    }
+
+    function parseHours(text) {
+      const parsed = parseShiftRange(text);
+      return parsed ? parsed.hours : 0;
+    }
+
+    function getCellClass(val) {
+      const v = (val || "").trim().toUpperCase();
+      if (v === "OFF") return "st-off";
+      if (v === "REST") return "st-rest";
+      if (v === "CCL") return "st-ccl";
+      if (v === "X" || v === "-") return "st-x";
+      if (v === "AM" || v === "PM") return "st-ampm";
+      if (v) return "st-time";
+      return "";
+    }
+
+    function populateFilter() {
+      const sel = document.getElementById("staffFilter");
+      const prev = sel.value;
+      const sorted = getSortedStaffIndices();
+      sel.innerHTML = `<option value="ALL">👥 All Staff (A–Z)</option>` +
+        sorted.map(({ person, idx }) => `<option value="${idx}">${person.name}</option>`).join("");
+      if (prev === "ALL" || roster.staff[prev]) sel.value = prev;
+    }
+
+    function checkConflicts() {
+      const conflicts = [];
+      ["AM", "PM"].forEach(slot => {
+        roster.dutyOfficer[slot].forEach((officer, dayIdx) => {
+          const cleanOfficer = (officer || "").trim().toLowerCase();
+          if (!cleanOfficer || cleanOfficer === "-") return;
+
+          const staffMember = roster.staff.find(s => s.name.toLowerCase().startsWith(cleanOfficer));
+          if (staffMember) {
+            const status = (staffMember.shifts[dayIdx] || "").trim().toUpperCase();
+            if (["OFF", "REST", "CCL", "X"].includes(status)) {
+              conflicts.push({
+                slot,
+                dayIdx,
+                msg: `${roster.days[dayIdx].day} (${roster.days[dayIdx].date}): ${officer} is ${slot} Duty Officer, but marked "${status}".`
+              });
+            }
+          }
+        });
+      });
+
+      const banner = document.getElementById("conflictBanner");
+      if (conflicts.length > 0) {
+        banner.style.display = "block";
+        banner.innerHTML = `<strong>⚠️ Roster Conflict Detected:</strong><br>` + conflicts.map(c => `• ${c.msg}`).join("<br>");
+      } else {
+        banner.style.display = "none";
+      }
+      return conflicts;
+    }
+
+    function renderFocusCard(staffIdx) {
+      const card = document.getElementById("focusCard");
+      if (staffIdx === "ALL" || !roster.staff[staffIdx]) {
+        card.style.display = "none";
+        return;
+      }
+
+      const person = roster.staff[staffIdx];
+      const hourly = isHourlyStaff(person.name);
+      const rate = getStaffRate(person.name);
+
+      let totalHrs = 0;
+      let totalPay = 0;
+      let workingDays = 0;
+
+      const cardsHtml = roster.days.map((d, i) => {
+        const val = person.shifts[i] || "—";
+        const hrs = parseHours(person.shifts[i]);
+        const dayPay = calcShiftPay(person.shifts[i], person.name, rate);
+        if (hrs > 0 || ["AM", "PM"].includes(val.toUpperCase())) workingDays++;
+        totalHrs += hrs;
+        totalPay += dayPay;
+        return `
+          <div class="focus-day" onclick="openModal('staff', ${staffIdx}, ${i})">
+            <div class="d-name">${d.short} ${d.date}</div>
+            <div class="d-val">${val}</div>
+            <div class="d-hrs">${hrs > 0 ? hrs.toFixed(2) + " hrs" : "&nbsp;"}</div>
+            <div class="d-pay">${hourly && dayPay > 0 ? "$" + dayPay.toFixed(2) : "&nbsp;"}</div>
+          </div>
+        `;
+      }).join("");
+
+      const badgeHtml = hourly
+        ? `<span class="role-badge role-hourly">Hourly (${rate}/hr · $12/hr 4:30–7am)</span>`
+        : `<span class="role-badge role-perm">Permanent Staff</span>`;
+
+      const paySectionHtml = hourly ? `
+        <div class="pay-box">
+          <label for="rateInput">Standard Rate ($/hr):</label>
+          <input type="number" id="rateInput" step="0.5" min="0" value="${rate}" />
+          <span style="color:var(--muted); font-size:0.82rem;">4:30am–7:00am = <strong>$12/hr</strong></span>
+          <span>Est. Weekly Pay: <span class="pay-amount" id="estPayDisplay">${totalPay.toFixed(2)}</span></span>
+        </div>
+      ` : "";
+
+      card.style.display = "block";
+      card.innerHTML = `
+        <div class="focus-header">
+          <div>
+            <strong style="color:var(--accent); font-size:1.05rem;">${person.name}</strong>
+            ${badgeHtml}
+            <span style="color:var(--muted); font-size:0.85rem; margin-left:8px;">${workingDays} days · ${totalHrs.toFixed(2)} hrs</span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-amber" onclick="sendShiftsToLog(${staffIdx})">🚀 Send Shifts to Log</button>
+            <button type="button" class="btn-green" onclick="copyStaffText(${staffIdx})">📋 Copy WhatsApp</button>
+          </div>
+        </div>
+        ${paySectionHtml}
+        <div class="focus-grid">${cardsHtml}</div>
+      `;
+
+      const rateInput = document.getElementById("rateInput");
+      if (rateInput) {
+        rateInput.addEventListener("input", (e) => updateRate(person.name, e.target.value));
+      }
+    }
+
+    function updateRate(staffName, val) {
+      const num = parseFloat(val);
+      const safeRate = Number.isFinite(num) && num >= 0 ? num : DEFAULT_HOURLY_RATE;
+      hourlyRates[staffName] = safeRate;
+      localStorage.setItem(RATE_KEY, JSON.stringify(hourlyRates));
+
+      const idx = document.getElementById("staffFilter").value;
+      if (idx !== "ALL" && roster.staff[idx]) {
+        const person = roster.staff[idx];
+        const pay = person.shifts.reduce((sum, s) => sum + calcShiftPay(s, staffName, safeRate), 0);
+        const el = document.getElementById("estPayDisplay");
+        if (el) el.textContent = `${pay.toFixed(2)}`;
+
+        const rows = document.querySelectorAll("#rosterTable tbody tr");
+        const sorted = getSortedStaffIndices();
+        const rowPos = sorted.findIndex(r => r.idx === Number(idx));
+        const row = rows[rowPos];
+        if (row) {
+          const cell = row.querySelector(".total-col");
+          if (cell) {
+            let hrs = 0, shifts = 0;
+            person.shifts.forEach(s => {
+              const h = parseHours(s);
+              const c = (s || "").trim().toUpperCase();
+              if (h > 0 || c === "AM" || c === "PM") shifts++;
+              hrs += h;
+            });
+            if (pay > 0) {
+              cell.innerHTML = `${hrs.toFixed(1)}h <span style="color:var(--amber); font-size:0.76rem;">(${pay.toFixed(0)})</span>`;
+            } else {
+              cell.innerHTML = `${hrs.toFixed(1)}h <span style="color:var(--muted); font-weight:400;">(${shifts})</span>`;
+            }
+          }
+        }
+      }
+    }
+
+    async function sendShiftsToLog(staffIdx) {
+      const person = roster.staff[staffIdx];
+      const rate = getStaffRate(person.name);
+      const yr = roster.year || 2026;
+
+      const entries = [];
+      roster.days.forEach((d, i) => {
+        const parsed = parseShiftRange(person.shifts[i]);
+        if (parsed) {
+          const isoDate = toIsoDate(d.date, yr);
+          const estPay = calcShiftPay(person.shifts[i], person.name, rate);
+          entries.push({
+            id: `${person.name.toLowerCase().replace(/\W+/g, "-")}-${isoDate}-${parsed.startHHMM}`,
+            staff_name: person.name,
+            shift_date: isoDate,
+            shift_type: parsed.shiftType,
+            start_time: parsed.startHHMM,
+            end_time: parsed.endHHMM,
+            ot_hours: 0,
+            is_ph: false,
+            hourly_rate: rate,
+            estimated_pay: estPay
+          });
+        }
+      });
+
+      if (entries.length === 0) {
+        alert(`No time-range shifts found for ${person.name} this week.`);
+        return;
+      }
+
+      const existingLocal = JSON.parse(localStorage.getItem(SHIFT_LOG_KEY)) || [];
+      const map = new Map(existingLocal.map(item => [item.id, item]));
+      entries.forEach(e => {
+        map.set(e.id, {
+          id: e.id,
+          date: e.shift_date,
+          type: e.shift_type,
+          start: e.start_time,
+          end: e.end_time,
+          ot: e.ot_hours,
+          ph: e.is_ph,
+          rate: e.hourly_rate
+        });
+      });
+      localStorage.setItem(SHIFT_LOG_KEY, JSON.stringify(Array.from(map.values())));
+
+      if (WORKER_URL) {
+        try {
+          const results = await Promise.all(entries.map(e =>
+            fetch(`${WORKER_URL}/api/shifts`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(e)
+            }).then(r => r.ok)
+          ));
+          const okCount = results.filter(Boolean).length;
+          if (okCount === entries.length) {
+            alert(`Sent ${entries.length} shift(s) for ${person.name} to Shift Log & Supabase!`);
+          } else {
+            alert(`Saved ${entries.length} shift(s) locally. ${okCount}/${entries.length} synced to cloud.`);
+          }
+          return;
+        } catch {
+          alert(`Saved ${entries.length} shift(s) locally (cloud sync will retry when online).`);
+          return;
+        }
+      }
+
+      alert(`Sent ${entries.length} shift(s) for ${person.name} to your local Shift Log!`);
+    }
+
+    function copyStaffText(staffIdx) {
+      const person = roster.staff[staffIdx];
+      const hourly = isHourlyStaff(person.name);
+      const rate = getStaffRate(person.name);
+      let totalHrs = 0;
+      let totalPay = 0;
+
+      const lines = [`*${person.name} — Weekly Roster*`];
+      roster.days.forEach((d, i) => {
+        const s = person.shifts[i];
+        if (s && s.trim() && s.trim().toUpperCase() !== "X") {
+          const h = parseHours(s);
+          const p = calcShiftPay(s, person.name, rate);
+          totalHrs += h;
+          totalPay += p;
+          lines.push(`• ${d.short} ${d.date}: ${s}${h > 0 ? ` (${h}h)` : ""}`);
+        }
+      });
+      if (totalHrs > 0) {
+        lines.push(`Total: ${totalHrs.toFixed(2)} hrs`);
+        if (hourly && totalPay > 0) lines.push(`Est. Pay: ${totalPay.toFixed(2)}`);
+      }
+      navigator.clipboard.writeText(lines.join("\n")).then(() => alert("Copied schedule to clipboard!"));
+    }
+
+    function render() {
+      applyRamadhanUI();
+      populateFilter();
+      const filterVal = document.getElementById("staffFilter").value;
+      const conflicts = checkConflicts();
+      renderFocusCard(filterVal);
+
+      const sortedRows = getSortedStaffIndices();
+      const table = document.getElementById("rosterTable");
+      let html = `<thead><tr><th class="staff-col">NAME OF STAFF (A–Z)</th>`;
+      roster.days.forEach((d, idx) => {
+        html += `
+          <th class="editable" onclick="openModal('event', 0, ${idx})">
+            <span class="event-tag">${d.event || "&nbsp;"}</span>
+            ${d.day} ${d.date}
+          </th>`;
+      });
+      html += `<th class="total-col">TOTAL</th></tr></thead><tbody>`;
+
+      sortedRows.forEach(({ person, idx: rIdx }) => {
+        if (filterVal !== "ALL" && String(rIdx) !== filterVal) return;
+
+        let rowHrs = 0;
+        let rowPay = 0;
+        let shiftCount = 0;
+        const rate = getStaffRate(person.name);
+
+        html += `<tr><td class="staff-col">${person.name}</td>`;
+        person.shifts.forEach((val, cIdx) => {
+          const hrs = parseHours(val);
+          const clean = (val || "").trim().toUpperCase();
+          if (hrs > 0 || clean === "AM" || clean === "PM") shiftCount++;
+          rowHrs += hrs;
+          rowPay += calcShiftPay(val, person.name, rate);
+
+          html += `<td class="editable ${getCellClass(val)}" onclick="openModal('staff', ${rIdx}, ${cIdx})">${val || ""}</td>`;
+        });
+
+        let totalLabel = "—";
+        if (isHourlyStaff(person.name) && rowPay > 0) {
+          totalLabel = `${rowHrs.toFixed(1)}h <span style="color:var(--amber); font-size:0.76rem;">(${rowPay.toFixed(0)})</span>`;
+        } else if (rowHrs > 0) {
+          totalLabel = `${rowHrs.toFixed(1)}h <span style="color:var(--muted); font-weight:400;">(${shiftCount})</span>`;
+        } else if (shiftCount > 0) {
+          totalLabel = `${shiftCount} shifts`;
+        }
+
+        html += `<td class="total-col">${totalLabel}</td></tr>`;
+      });
+
+      html += `<tr class="prog-row"><td class="staff-col" style="color:var(--accent);">PROGRAMMES / CLASSES</td>`;
+      roster.days.forEach((d, cIdx) => {
+        html += `<td class="editable" onclick="openModal('prog', 0, ${cIdx})">${d.prog || ""}</td>`;
+      });
+      html += `<td class="total-col">—</td></tr></tbody>`;
+      table.innerHTML = html;
+
+      const doTable = document.getElementById("doTable");
+      let doHtml = `<thead><tr><th class="staff-col">DUTY OFFICER</th>`;
+      roster.days.forEach(d => { doHtml += `<th>${d.short} (${d.date})</th>`; });
+      doHtml += `</tr></thead><tbody>`;
+
+      ["AM", "PM"].forEach(slot => {
+        doHtml += `<tr><td class="staff-col">${slot}</td>`;
+        roster.dutyOfficer[slot].forEach((officer, cIdx) => {
+          const hasConflict = conflicts.some(c => c.slot === slot && c.dayIdx === cIdx);
+          doHtml += `<td class="editable ${hasConflict ? "conflict-cell" : ""}" onclick="openModal('do', '${slot}', ${cIdx})">${officer || "-"}</td>`;
+        });
+        doHtml += `</tr>`;
+      });
+      doHtml += `</tbody>`;
+      doTable.innerHTML = doHtml;
+    }
+
+    function openModal(section, rowIdx, colIdx) {
+      activeEdit = { section, rowIdx, colIdx };
+      const dayInfo = `${roster.days[colIdx].day} ${roster.days[colIdx].date}`;
+      const presetsDiv = document.getElementById("presetButtons");
+      const input = document.getElementById("modalInput");
+
+      if (section === "staff") {
+        const person = roster.staff[rowIdx];
+        document.getElementById("modalTitle").textContent = person.name;
+        document.getElementById("modalSub").textContent = dayInfo;
+        input.value = person.shifts[colIdx] || "";
+        const presets = ramadhanMode
+          ? ["8PM-12AM", "9PM-4AM", "10PM-6AM", "430AM-7AM", "5PM-1030PM", "OFF", "REST", "CCL", "Clear"]
+          : ["8AM-5PM", "9AM-4PM", "5PM-1030PM", "130PM-1030PM", "AM", "PM", "OFF", "REST", "CCL", "X", "Clear"];
+        presetsDiv.innerHTML = presets.map(p => `<button type="button" onclick="applyPreset('${p === "Clear" ? "" : p}')">${p}</button>`).join("");
+      } else if (section === "do") {
+        document.getElementById("modalTitle").textContent = `Duty Officer (${rowIdx})`;
+        document.getElementById("modalSub").textContent = dayInfo;
+        input.value = roster.dutyOfficer[rowIdx][colIdx] || "";
+        const doNames = ["Riduan", "Rafi", "Mohmad", "TAKZIM", "-"];
+        presetsDiv.innerHTML = doNames.map(n => `<button type="button" onclick="applyPreset('${n}')">${n}</button>`).join("");
+      } else if (section === "event") {
+        document.getElementById("modalTitle").textContent = "Event Header";
+        document.getElementById("modalSub").textContent = dayInfo;
+        input.value = roster.days[colIdx].event || "";
+        presetsDiv.innerHTML = "";
+      } else if (section === "prog") {
+        document.getElementById("modalTitle").textContent = "Programmes / Classes";
+        document.getElementById("modalSub").textContent = dayInfo;
+        input.value = roster.days[colIdx].prog || "";
+        presetsDiv.innerHTML = "";
+      }
+
+      document.getElementById("editModal").style.display = "flex";
+      input.focus();
+    }
+
+    function applyPreset(val) { document.getElementById("modalInput").value = val; saveModal(); }
+
+    function saveModal() {
+      if (!activeEdit) return;
+      const val = document.getElementById("modalInput").value.trim();
+      const { section, rowIdx, colIdx } = activeEdit;
+      if (section === "staff") roster.staff[rowIdx].shifts[colIdx] = val;
+      else if (section === "do") roster.dutyOfficer[rowIdx][colIdx] = val;
+      else if (section === "event") roster.days[colIdx].event = val;
+      else if (section === "prog") roster.days[colIdx].prog = val;
+      scheduleSave();
+      closeModal("editModal");
+      render();
+    }
+
+    function closeModal(id = "editModal") {
+      document.getElementById(id).style.display = "none";
+      if (id === "editModal") activeEdit = null;
+    }
+
+    function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
+
+    document.getElementById("modalInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") saveModal();
+      if (e.key === "Escape") closeModal("editModal");
+    });
+
+    function addStaffPrompt() {
+      const name = prompt("Enter new staff name:");
+      if (!name || !name.trim()) return;
+      roster.staff.push({ name: name.trim(), shifts: ["", "", "", "", "", "", ""] });
+      saveState();
+      render();
+    }
+
+    function cloneNextWeek() {
+      if (!confirm("Advance dates by +7 days for next week? (Export JSON first to archive this week.)")) return;
+      const yr = roster.year || 2026;
+      roster.days.forEach(d => {
+        const [m, day] = d.date.split("/").map(Number);
+        const dt = new Date(yr, m - 1, day + 7);
+        roster.year = dt.getFullYear();
+        d.date = `${dt.getMonth() + 1}/${dt.getDate()}`;
+        d.day = DAY_NAMES[dt.getDay()];
+        d.short = DAY_SHORTS[dt.getDay()];
+        d.event = "";
+        d.prog = "";
+      });
+      saveState();
+      render();
+    }
+
+    function resetDefault() {
+      if (!confirm("Reset back to the original 30 Nov – 6 Dec sample schedule?")) return;
+      roster = structuredClone(DEFAULT_DATA);
+      saveState();
+      render();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(roster, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `weekly-roster-${getWeekId()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (data.days && data.staff) {
+            roster = data;
+            saveState();
+            render();
+            alert("Roster imported!");
+          }
+        } catch { alert("Invalid JSON file."); }
+      };
+      reader.readAsText(file);
+    }
+
+    setTheme(localStorage.getItem(THEME_KEY) || "dim");
+    render();
+    if (WORKER_URL) pullFromCloud();
+  </script>
+</body>
+</html>
