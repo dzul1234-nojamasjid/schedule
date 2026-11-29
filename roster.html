@@ -230,8 +230,7 @@
   </div>
 
   <script>
-    // Put your Cloudflare Worker URL here once deployed (e.g. "https://shift-api.yourname.workers.dev")
-    const WORKER_URL = "";
+    const WORKER_URL = "https://schedule.dzul1234.workers.dev";
     const STORAGE_KEY = "staff_roster_planner_v2";
     const RATE_KEY = "staff_hourly_rates_v1";
     const SHIFT_LOG_KEY = "dzul_shift_log_v1";
@@ -323,7 +322,7 @@
           setSyncPill("Supabase Live ✓", true);
           render();
         } else {
-          setSyncPill("No Cloud Week Yet");
+          setSyncPill("Supabase Connected (No Row Yet)", true);
         }
       } catch {
         setSyncPill("Pull Failed");
