@@ -16,6 +16,7 @@
       --green: #4ade80;
       --amber: #fbbf24;
       --red: #f87171;
+      --purple: #c084fc;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -40,7 +41,7 @@
       border-bottom: 1px solid var(--border);
     }
 
-    header h1 { font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
+    header h1 { font-size: 1.25rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .sync-pill {
       font-size: 0.75rem;
@@ -49,6 +50,16 @@
       background: rgba(56, 189, 248, 0.15);
       color: var(--accent);
       border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .ramadhan-pill {
+      font-size: 0.75rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(192, 132, 252, 0.18);
+      color: var(--purple);
+      border: 1px solid rgba(192, 132, 252, 0.4);
+      display: none;
     }
 
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -68,6 +79,7 @@
     .btn-accent { background: var(--accent); color: #0f172a; border-color: var(--accent); }
     .btn-green { background: rgba(74, 222, 128, 0.18); color: var(--green); border-color: rgba(74, 222, 128, 0.4); }
     .btn-amber { background: rgba(251, 191, 36, 0.18); color: var(--amber); border-color: rgba(251, 191, 36, 0.4); }
+    .btn-purple { background: rgba(192, 132, 252, 0.18); color: var(--purple); border-color: rgba(192, 132, 252, 0.4); }
     .btn-danger { background: rgba(248, 113, 113, 0.15); color: var(--red); border-color: rgba(248, 113, 113, 0.35); }
 
     .alert-box {
@@ -81,6 +93,17 @@
       display: none;
     }
     .alert-box strong { color: var(--red); }
+
+    .ramadhan-banner {
+      background: rgba(192, 132, 252, 0.12);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      color: #f3e8ff;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      display: none;
+    }
 
     .focus-card {
       background: var(--card);
@@ -100,11 +123,22 @@
       margin-bottom: 12px;
     }
 
+    .role-badge {
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      font-weight: 700;
+    }
+
+    .role-hourly { background: rgba(251, 191, 36, 0.18); color: var(--amber); }
+    .role-perm { background: rgba(74, 222, 128, 0.16); color: var(--green); }
+
     .pay-box {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -113,12 +147,12 @@
       font-size: 0.88rem;
     }
 
-    .pay-box input { width: 95px; padding: 6px 8px; }
+    .pay-box input { width: 85px; padding: 6px 8px; }
     .pay-amount { color: var(--green); font-weight: 700; font-size: 1rem; }
 
     .focus-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 8px;
     }
 
@@ -133,6 +167,7 @@
     .focus-day .d-name { font-size: 0.75rem; color: var(--muted); }
     .focus-day .d-val { font-weight: 700; margin-top: 3px; font-size: 0.92rem; }
     .focus-day .d-hrs { font-size: 0.78rem; color: var(--green); margin-top: 2px; }
+    .focus-day .d-pay { font-size: 0.75rem; color: var(--amber); margin-top: 2px; }
 
     .table-wrap {
       overflow-x: auto;
@@ -147,8 +182,8 @@
     th { background: rgba(15, 23, 42, 0.65); color: var(--text); font-weight: 600; }
 
     .event-tag { display: block; font-size: 0.7rem; color: var(--amber); font-weight: 700; margin-bottom: 2px; text-transform: uppercase; }
-    .staff-col { text-align: left; font-weight: 600; background: rgba(15, 23, 42, 0.45); position: sticky; left: 0; z-index: 2; min-width: 135px; }
-    .total-col { background: rgba(15, 23, 42, 0.45); font-weight: 700; color: var(--green); min-width: 90px; }
+    .staff-col { text-align: left; font-weight: 600; background: rgba(15, 23, 42, 0.45); position: sticky; left: 0; z-index: 2; min-width: 145px; }
+    .total-col { background: rgba(15, 23, 42, 0.45); font-weight: 700; color: var(--green); min-width: 95px; }
 
     td.editable { cursor: pointer; transition: background 0.12s; }
     td.editable:hover { background: var(--card-alt); outline: 1px solid var(--accent); }
@@ -165,7 +200,7 @@
     .conflict-cell { background: rgba(248, 113, 113, 0.28) !important; color: #fecaca !important; outline: 1px solid var(--red); }
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
-    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; width: 100%; max-width: 400px; }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; width: 100%; max-width: 420px; }
     .modal h3 { font-size: 1rem; margin-bottom: 4px; color: var(--accent); }
     .modal p { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
     .preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
@@ -179,20 +214,26 @@
 
   <header>
     <div>
-      <h1>📋 Weekly Staff Roster <span class="sync-pill" id="syncStatus">Local Mode</span></h1>
+      <h1>
+        📋 Weekly Staff Roster
+        <span class="sync-pill" id="syncStatus">Local Mode</span>
+        <span class="ramadhan-pill" id="ramadhanBadge">🌙 Ramadhan Mode</span>
+      </h1>
     </div>
     <div class="toolbar">
-      <select id="staffFilter" onchange="render()">
-        <option value="ALL">👥 All Staff (Full Grid)</option>
-      </select>
+      <select id="staffFilter" onchange="render()"></select>
+      <button type="button" class="btn-purple" onclick="toggleRamadhanMode()">🌙 Ramadhan</button>
       <button type="button" onclick="pullFromCloud()">🔄 Pull Cloud</button>
       <button type="button" onclick="addStaffPrompt()">+ Staff</button>
       <button type="button" class="btn-accent" onclick="cloneNextWeek()">Next Week →</button>
     </div>
   </header>
 
-  <div id="conflictBanner" class="alert-box"></div>
+  <div id="ramadhanBanner" class="ramadhan-banner">
+    <strong>🌙 Ramadhan Night & Suhoor Planning Active:</strong> Overnight ranges (such as <code>9PM-4AM</code> or <code>10PM-6AM</code>) are calculated across midnight automatically, and any hours between <strong>04:30 – 07:00</strong> use the <strong>$12/hr</strong> rate for hourly staff.
+  </div>
 
+  <div id="conflictBanner" class="alert-box"></div>
   <div id="focusCard" class="focus-card"></div>
 
   <div class="table-wrap">
@@ -221,7 +262,7 @@
       <h3 id="modalTitle">Edit Shift</h3>
       <p id="modalSub"></p>
       <div class="preset-grid" id="presetButtons"></div>
-      <input type="text" id="modalInput" class="modal-input" placeholder="e.g. 9AM-4PM, OFF, REST, or blank" />
+      <input type="text" id="modalInput" class="modal-input" placeholder="e.g. 9AM-4PM, 9PM-4AM, OFF, REST" />
       <div class="modal-actions">
         <button type="button" onclick="closeModal()">Cancel</button>
         <button type="button" class="btn-accent" onclick="saveModal()">Save</button>
@@ -231,9 +272,23 @@
 
   <script>
     const WORKER_URL = "https://schedule.dzul1234.workers.dev";
-    const STORAGE_KEY = "staff_roster_planner_v2";
-    const RATE_KEY = "staff_hourly_rates_v1";
+    const STORAGE_KEY = "staff_roster_planner_v3";
+    const RATE_KEY = "staff_hourly_rates_v2";
     const SHIFT_LOG_KEY = "dzul_shift_log_v1";
+    const RAMADHAN_KEY = "ramadhan_mode_v1";
+
+    // Hourly-paid staff names (case-insensitive match)
+    const HOURLY_STAFF_NAMES = [
+      "abang zul",
+      "bakhtiar",
+      "aqil",
+      "syawal",
+      "ammar",
+      "sheikh"
+    ];
+
+    const DEFAULT_HOURLY_RATE = 10;
+    const DAWN_WINDOW_RATE = 12; // 04:30 to 07:00
 
     const DEFAULT_DATA = {
       year: 2026,
@@ -268,9 +323,27 @@
       }
     };
 
+    function isHourlyStaff(name) {
+      const lower = (name || "").trim().toLowerCase();
+      return HOURLY_STAFF_NAMES.some(h => lower === h || lower.startsWith(h + " "));
+    }
+
+    function getSortedStaffIndices() {
+      return roster.staff
+        .map((person, idx) => ({ person, idx }))
+        .sort((a, b) => a.person.name.localeCompare(b.person.name, undefined, { sensitivity: "base" }));
+    }
+
     let roster = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(DEFAULT_DATA);
-    let hourlyRates = JSON.parse(localStorage.getItem(RATE_KEY)) || { "Abang Zul": 10 };
+    let hourlyRates = JSON.parse(localStorage.getItem(RATE_KEY)) || {};
+    let ramadhanMode = localStorage.getItem(RAMADHAN_KEY) === "true";
     let activeEdit = null;
+
+    function getStaffRate(name) {
+      if (!isHourlyStaff(name)) return 0;
+      const saved = parseFloat(hourlyRates[name]);
+      return Number.isFinite(saved) && saved >= 0 ? saved : DEFAULT_HOURLY_RATE;
+    }
 
     function getWeekId() {
       const [m, d] = roster.days[0].date.split("/").map(Number);
@@ -282,6 +355,17 @@
       const el = document.getElementById("syncStatus");
       el.textContent = text;
       el.style.color = isLive ? "var(--green)" : "var(--accent)";
+    }
+
+    function applyRamadhanUI() {
+      document.getElementById("ramadhanBadge").style.display = ramadhanMode ? "inline-block" : "none";
+      document.getElementById("ramadhanBanner").style.display = ramadhanMode ? "block" : "none";
+    }
+
+    function toggleRamadhanMode() {
+      ramadhanMode = !ramadhanMode;
+      localStorage.setItem(RAMADHAN_KEY, String(ramadhanMode));
+      applyRamadhanUI();
     }
 
     async function saveState() {
@@ -329,6 +413,7 @@
       }
     }
 
+    // Parses shift times & calculates dawn-window (04:30 - 07:00) vs standard hours
     function parseShiftRange(text) {
       if (!text) return null;
       const clean = text.trim().toUpperCase();
@@ -356,15 +441,36 @@
 
       const s = toParts(match[1], match[2], match[3]);
       const e = toParts(match[4], match[5], match[6]);
-      let diff = e.totalMins - s.totalMins;
-      if (diff < 0) diff += 24 * 60;
+      let endMins = e.totalMins;
+      if (endMins < s.totalMins) endMins += 24 * 60;
+
+      const totalMins = endMins - s.totalMins;
+      const hours = +(totalMins / 60).toFixed(2);
+
+      // Calculate overlap with 04:30 (270m) to 07:00 (420m) across day cycles
+      const dawnStart = 4 * 60 + 30;
+      const dawnEnd = 7 * 60;
+      let dawnMins = 0;
+      for (let m = s.totalMins; m < endMins; m++) {
+        const mod = m % 1440;
+        if (mod >= dawnStart && mod < dawnEnd) dawnMins++;
+      }
+
+      const dawnHours = +(dawnMins / 60).toFixed(2);
+      const normalHours = +((totalMins - dawnMins) / 60).toFixed(2);
 
       const startHHMM = `${String(s.h).padStart(2, "0")}:${String(s.m).padStart(2, "0")}`;
       const endHHMM = `${String(e.h).padStart(2, "0")}:${String(e.m).padStart(2, "0")}`;
-      const hours = +(diff / 60).toFixed(2);
       const shiftType = s.h < 12 ? "Morning" : (s.h >= 17 ? "Evening" : "Adhoc");
 
-      return { startHHMM, endHHMM, hours, shiftType };
+      return { startHHMM, endHHMM, hours, normalHours, dawnHours, shiftType };
+    }
+
+    function calcShiftPay(shiftText, staffName, baseRate) {
+      if (!isHourlyStaff(staffName)) return 0;
+      const parsed = parseShiftRange(shiftText);
+      if (!parsed) return 0;
+      return +(parsed.normalHours * baseRate + parsed.dawnHours * DAWN_WINDOW_RATE).toFixed(2);
     }
 
     function parseHours(text) {
@@ -391,8 +497,9 @@
     function populateFilter() {
       const sel = document.getElementById("staffFilter");
       const prev = sel.value;
-      sel.innerHTML = `<option value="ALL">👥 All Staff (Full Grid)</option>` +
-        roster.staff.map((s, idx) => `<option value="${idx}">${s.name}</option>`).join("");
+      const sorted = getSortedStaffIndices();
+      sel.innerHTML = `<option value="ALL">👥 All Staff (A–Z)</option>` +
+        sorted.map(({ person, idx }) => `<option value="${idx}">${person.name}</option>`).join("");
       if (prev === "ALL" || roster.staff[prev]) sel.value = prev;
     }
 
@@ -435,33 +542,49 @@
       }
 
       const person = roster.staff[staffIdx];
-      const parsedRate = parseFloat(hourlyRates[person.name]);
-      const rate = Number.isFinite(parsedRate) && parsedRate >= 0 ? parsedRate : 0;
+      const hourly = isHourlyStaff(person.name);
+      const rate = getStaffRate(person.name);
 
       let totalHrs = 0;
+      let totalPay = 0;
       let workingDays = 0;
 
       const cardsHtml = roster.days.map((d, i) => {
         const val = person.shifts[i] || "—";
         const hrs = parseHours(person.shifts[i]);
+        const dayPay = calcShiftPay(person.shifts[i], person.name, rate);
         if (hrs > 0 || ["AM", "PM"].includes(val.toUpperCase())) workingDays++;
         totalHrs += hrs;
+        totalPay += dayPay;
         return `
           <div class="focus-day" onclick="openModal('staff', ${staffIdx}, ${i})">
             <div class="d-name">${d.short} ${d.date}</div>
             <div class="d-val">${val}</div>
             <div class="d-hrs">${hrs > 0 ? hrs.toFixed(2) + " hrs" : "&nbsp;"}</div>
+            <div class="d-pay">${hourly && dayPay > 0 ? "$" + dayPay.toFixed(2) : "&nbsp;"}</div>
           </div>
         `;
       }).join("");
 
-      const estPay = (totalHrs * rate).toFixed(2);
+      const badgeHtml = hourly
+        ? `<span class="role-badge role-hourly">Hourly ($${rate}/hr · $12/hr 4:30–7am)</span>`
+        : `<span class="role-badge role-perm">Permanent Staff</span>`;
+
+      const paySectionHtml = hourly ? `
+        <div class="pay-box">
+          <label for="rateInput">Standard Rate ($/hr):</label>
+          <input type="number" id="rateInput" step="0.5" min="0" />
+          <span style="color:var(--muted); font-size:0.82rem;">4:30am–7:00am = <strong>$12/hr</strong></span>
+          <span>Est. Weekly Pay: <span class="pay-amount" id="estPayDisplay">$${totalPay.toFixed(2)}</span></span>
+        </div>
+      ` : "";
 
       card.style.display = "block";
       card.innerHTML = `
         <div class="focus-header">
           <div>
             <strong style="color:var(--accent); font-size:1.05rem;">${person.name}</strong>
+            ${badgeHtml}
             <span style="color:var(--muted); font-size:0.85rem; margin-left:8px;">${workingDays} days · ${totalHrs.toFixed(2)} hrs</span>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -469,11 +592,7 @@
             <button type="button" class="btn-green" onclick="copyStaffText(${staffIdx})">📋 Copy WhatsApp</button>
           </div>
         </div>
-        <div class="pay-box">
-          <label for="rateInput">Est. Rate ($/hr):</label>
-          <input type="number" id="rateInput" step="0.5" min="0" />
-          <span>Estimated Weekly Pay: <span class="pay-amount" id="estPayDisplay">$${estPay}</span></span>
-        </div>
+        ${paySectionHtml}
         <div class="focus-grid">${cardsHtml}</div>
       `;
 
@@ -486,19 +605,20 @@
 
     function updateRate(staffName, val) {
       const num = parseFloat(val);
-      const safeRate = Number.isFinite(num) && num >= 0 ? num : 0;
+      const safeRate = Number.isFinite(num) && num >= 0 ? num : DEFAULT_HOURLY_RATE;
       hourlyRates[staffName] = safeRate;
       localStorage.setItem(RATE_KEY, JSON.stringify(hourlyRates));
       const idx = document.getElementById("staffFilter").value;
       if (idx !== "ALL" && roster.staff[idx]) {
-        const hrs = roster.staff[idx].shifts.reduce((sum, s) => sum + parseHours(s), 0);
-        document.getElementById("estPayDisplay").textContent = `$${(hrs * safeRate).toFixed(2)}`;
+        const pay = roster.staff[idx].shifts.reduce((sum, s) => sum + calcShiftPay(s, staffName, safeRate), 0);
+        document.getElementById("estPayDisplay").textContent = `$${pay.toFixed(2)}`;
+        render();
       }
     }
 
     async function sendShiftsToLog(staffIdx) {
       const person = roster.staff[staffIdx];
-      const rate = parseFloat(hourlyRates[person.name]) || 0;
+      const rate = getStaffRate(person.name);
       const yr = roster.year || 2026;
 
       const entries = [];
@@ -506,6 +626,7 @@
         const parsed = parseShiftRange(person.shifts[i]);
         if (parsed) {
           const isoDate = toIsoDate(d.date, yr);
+          const estPay = calcShiftPay(person.shifts[i], person.name, rate);
           entries.push({
             id: `${person.name.toLowerCase().replace(/\W+/g, "-")}-${isoDate}-${parsed.startHHMM}`,
             staff_name: person.name,
@@ -515,7 +636,8 @@
             end_time: parsed.endHHMM,
             ot_hours: 0,
             is_ph: false,
-            hourly_rate: rate
+            hourly_rate: rate,
+            estimated_pay: estPay
           });
         }
       });
@@ -563,32 +685,39 @@
 
     function copyStaffText(staffIdx) {
       const person = roster.staff[staffIdx];
-      const rate = parseFloat(hourlyRates[person.name]) || 0;
-      let total = 0;
+      const hourly = isHourlyStaff(person.name);
+      const rate = getStaffRate(person.name);
+      let totalHrs = 0;
+      let totalPay = 0;
+
       const lines = [`*${person.name} — Weekly Roster*`];
       roster.days.forEach((d, i) => {
         const s = person.shifts[i];
         if (s && s.trim() && s.trim().toUpperCase() !== "X") {
           const h = parseHours(s);
-          total += h;
+          const p = calcShiftPay(s, person.name, rate);
+          totalHrs += h;
+          totalPay += p;
           lines.push(`• ${d.short} ${d.date}: ${s}${h > 0 ? ` (${h}h)` : ""}`);
         }
       });
-      if (total > 0) {
-        lines.push(`Total: ${total.toFixed(2)} hrs`);
-        if (rate > 0) lines.push(`Est. Pay (@ $${rate}/h): $${(total * rate).toFixed(2)}`);
+      if (totalHrs > 0) {
+        lines.push(`Total: ${totalHrs.toFixed(2)} hrs`);
+        if (hourly && totalPay > 0) lines.push(`Est. Pay: $${totalPay.toFixed(2)}`);
       }
       navigator.clipboard.writeText(lines.join("\n")).then(() => alert("Copied schedule to clipboard!"));
     }
 
     function render() {
+      applyRamadhanUI();
       populateFilter();
       const filterVal = document.getElementById("staffFilter").value;
       const conflicts = checkConflicts();
       renderFocusCard(filterVal);
 
+      const sortedRows = getSortedStaffIndices();
       const table = document.getElementById("rosterTable");
-      let html = `<thead><tr><th class="staff-col">NAME OF STAFF</th>`;
+      let html = `<thead><tr><th class="staff-col">NAME OF STAFF (A–Z)</th>`;
       roster.days.forEach((d, idx) => {
         html += `
           <th class="editable" onclick="openModal('event', 0, ${idx})">
@@ -598,11 +727,13 @@
       });
       html += `<th class="total-col">TOTAL</th></tr></thead><tbody>`;
 
-      roster.staff.forEach((person, rIdx) => {
+      sortedRows.forEach(({ person, idx: rIdx }) => {
         if (filterVal !== "ALL" && String(rIdx) !== filterVal) return;
 
         let rowHrs = 0;
+        let rowPay = 0;
         let shiftCount = 0;
+        const rate = getStaffRate(person.name);
 
         html += `<tr><td class="staff-col">${person.name}</td>`;
         person.shifts.forEach((val, cIdx) => {
@@ -610,13 +741,19 @@
           const clean = (val || "").trim().toUpperCase();
           if (hrs > 0 || clean === "AM" || clean === "PM") shiftCount++;
           rowHrs += hrs;
+          rowPay += calcShiftPay(val, person.name, rate);
 
           html += `<td class="editable ${getCellClass(val)}" onclick="openModal('staff', ${rIdx}, ${cIdx})">${val || ""}</td>`;
         });
 
-        const totalLabel = rowHrs > 0
-          ? `${rowHrs.toFixed(1)}h <span style="color:var(--muted); font-weight:400;">(${shiftCount})</span>`
-          : (shiftCount > 0 ? `${shiftCount} shifts` : "—");
+        let totalLabel = "—";
+        if (isHourlyStaff(person.name) && rowPay > 0) {
+          totalLabel = `${rowHrs.toFixed(1)}h <span style="color:var(--amber); font-size:0.76rem;">($${rowPay.toFixed(0)})</span>`;
+        } else if (rowHrs > 0) {
+          totalLabel = `${rowHrs.toFixed(1)}h <span style="color:var(--muted); font-weight:400;">(${shiftCount})</span>`;
+        } else if (shiftCount > 0) {
+          totalLabel = `${shiftCount} shifts`;
+        }
 
         html += `<td class="total-col">${totalLabel}</td></tr>`;
       });
@@ -656,7 +793,9 @@
         document.getElementById("modalTitle").textContent = person.name;
         document.getElementById("modalSub").textContent = dayInfo;
         input.value = person.shifts[colIdx] || "";
-        const presets = ["8AM-5PM", "9AM-4PM", "5PM-1030PM", "130PM-1030PM", "AM", "PM", "OFF", "REST", "CCL", "X", "Clear"];
+        const presets = ramadhanMode
+          ? ["8PM-12AM", "9PM-4AM", "10PM-6AM", "430AM-7AM", "5PM-1030PM", "OFF", "REST", "CCL", "Clear"]
+          : ["8AM-5PM", "9AM-4PM", "5PM-1030PM", "130PM-1030PM", "AM", "PM", "OFF", "REST", "CCL", "X", "Clear"];
         presetsDiv.innerHTML = presets.map(p => `<button type="button" onclick="applyPreset('${p === "Clear" ? "" : p}')">${p}</button>`).join("");
       } else if (section === "do") {
         document.getElementById("modalTitle").textContent = `Duty Officer (${rowIdx})`;
