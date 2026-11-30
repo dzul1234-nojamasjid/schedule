@@ -1096,11 +1096,6 @@
         return;
       }
 
-      // Save current week to local memory before moving
-      let localCache = JSON.parse(localStorage.getItem("roster_history_cache")) || {};
-      localCache[getWeekId()] = roster; 
-      localStorage.setItem("roster_history_cache", JSON.stringify(localCache));
-
       // Move dates back
       const yr = roster.year || 2026;
       roster.days.forEach(d => {
@@ -1112,35 +1107,55 @@
         d.short = DAY_SHORTS[dt.getDay()];
       });
 
-      const newWeekId = getWeekId();
-
-      // 1. Try to load from local browser cache first (instant)
-      if (localCache[newWeekId]) {
-        roster = localCache[newWeekId];
-        setSyncPill("Past Data Loaded (Local)", true);
-        render();
-        return;
-      }
-
-      // 2. If not in local cache, try to pull from Cloud
+      // Pull from the database
       setSyncPill("Pulling past data...");
       try {
-        const res = await fetch(`${WORKER_URL}/api/roster?week=${encodeURIComponent(newWeekId)}`);
+        const res = await fetch(`${WORKER_URL}/api/roster?week=${encodeURIComponent(getWeekId())}`);
         if (res.ok) {
           const row = await res.json();
           if (row && row.data) {
             roster = row.data;
-            setSyncPill("Past Data Loaded (Cloud) ✓", true);
+            setSyncPill("Past Data Loaded ✓", true);
           } else {
             setSyncPill("No Data for that Week", true);
-            // If there's truly no data, give a blank table
-            roster.staff.forEach(person => person.shifts = ["", "", "", "", "", "", ""]);
-            ["AM", "PM"].forEach(slot => roster.dutyOfficer[slot] = ["", "", "", "", "", "", ""]);
           }
         }
       } catch {
         setSyncPill("Offline");
       }
+
+      render();
+    }
+
+    function cloneNextWeek() {
+      if (isLocked) return;
+      
+      // Auto export backup
+      exportJSON(); 
+
+      if (!confirm("Backup downloaded! Advance dates by +7 days? (This will COPY the current shifts so you can edit them).")) {
+        return;
+      }
+
+      // Move dates forward, BUT keep the shifts!
+      const yr = roster.year || 2026;
+      roster.days.forEach(d => {
+        const [m, day] = d.date.split("/").map(Number);
+        const dt = new Date(yr, m - 1, day + 7);
+        roster.year = dt.getFullYear();
+        d.date = `${dt.getMonth() + 1}/${dt.getDate()}`;
+        d.day = DAY_NAMES[dt.getDay()];
+        d.short = DAY_SHORTS[dt.getDay()];
+        // We only clear the events/programs, not the shifts
+        d.event = "";
+        d.prog = "";
+      });
+
+      // SAVE to database immediately
+      saveState();
+      setSyncPill("Copied to Next Week", true);
+      render();
+    }
 
       render();
     }
