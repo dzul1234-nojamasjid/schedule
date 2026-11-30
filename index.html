@@ -124,17 +124,18 @@
         <option value="dark">🌑 Dark Mode</option>
       </select>
       
+      <button type="button" onclick="previousWeek()">← Prev Week</button>
+      <button type="button" onclick="nextWeekView()">Next Week →</button>
+      <button type="button" onclick="pullFromCloud(true)">🔄 Refresh</button>
+
       <button type="button" id="lockBtn" class="btn-lock" onclick="toggleLock()">🔒 Unlock to Edit</button>
       
       <button type="button" onclick="openQrModal()">📱 QR Code</button>
       <button type="button" onclick="window.print()">🖨️ Print PDF</button>
       <button type="button" onclick="openHelpModal()">❓ Help</button>
       
-      <button type="button" class="btn-secondary edit-only" onclick="previousWeek()">← Previous Week</button>
-      <button type="button" class="btn-accent edit-only" onclick="cloneNextWeek()">Next Week →</button>
-
+      <button type="button" class="btn-accent edit-only" onclick="cloneNextWeek()">📋 Copy to Next Week</button>
       <button type="button" class="btn-purple edit-only" onclick="toggleRamadhanMode()">🌙 Ramadhan</button>
-      <button type="button" class="edit-only" onclick="pullFromCloud()">🔄 Pull Cloud</button>
       <button type="button" class="edit-only" onclick="addStaffPrompt()">+ Staff</button>
     </div>
   </header>
@@ -209,6 +210,8 @@
       <div class="help-content">
         <h4>👥 For Everyone (View Mode)</h4>
         <ul>
+          <li><strong>← Prev / Next Week →:</strong> View schedules from previous or upcoming weeks stored in Supabase.</li>
+          <li><strong>🔄 Refresh:</strong> Pulls the latest updates from the live database.</li>
           <li><strong>📱 QR Code:</strong> Shows a QR code to share this roster with the team.</li>
           <li><strong>🖨️ Print PDF:</strong> Prints the schedule in a clean layout.</li>
           <li><strong>Staff Filter:</strong> Use the dropdown to see just one person's schedule.</li>
@@ -218,10 +221,9 @@
         <ul>
           <li><strong>Unlock to Edit:</strong> Click the 🔒 button to type your PIN and edit the roster.</li>
           <li><strong>Editing Shifts:</strong> Click any cell to type a time (e.g. <code>9AM-5PM</code>) or <code>OFF</code>. Click the headers (e.g. "Monday 11/30") to edit the Event or Program text.</li>
+          <li><strong>📋 Copy to Next Week:</strong> Advances dates by 7 days and saves the copied shifts to Supabase so you don't have to retype everything.</li>
           <li><strong>🌙 Ramadhan Mode:</strong> Adds special overnight presets and activates the 4:30am-7am $12/hr rate logic.</li>
-          <li><strong>🔄 Pull Cloud:</strong> Downloads the latest saved data from the database (overwrites what's on screen).</li>
           <li><strong>+ Staff:</strong> Adds a new blank row for a new employee.</li>
-          <li><strong>Previous / Next Week:</strong> Moves the calendar by 7 days. It automatically copies the current shifts to the new week so you don't have to retype everything.</li>
         </ul>
 
         <h4>⚠️ Auto-checks OFF/REST conflicts</h4>
@@ -289,6 +291,21 @@
     let isLocked = true;
     let adminPin = localStorage.getItem(AUTH_KEY) || null;
 
+    // Helper: Safely unwrap whatever format the Cloudflare Worker / Supabase returns
+    function extractRosterData(payload) {
+      if (!payload) return null;
+      const row = Array.isArray(payload) ? payload[0] : payload;
+      if (!row) return null;
+      let data = row.data !== undefined ? row.data : row;
+      if (typeof data === "string") {
+        try { data = JSON.parse(data); } catch { return null; }
+      }
+      if (data && Array.isArray(data.days) && Array.isArray(data.staff)) {
+        return data;
+      }
+      return null;
+    }
+
     function isHourlyStaff(name) {
       const lower = (name || "").trim().toLowerCase();
       return HOURLY_STAFF_NAMES.some(h => lower === h || lower.startsWith(h + " "));
@@ -307,6 +324,7 @@
         document.querySelectorAll(".edit-only").forEach(el => el.style.display = "none");
         document.getElementById("lockBtn").textContent = "🔒 Unlock to Edit";
         document.getElementById("lockBtn").className = "btn-lock";
+        setSyncPill("Live Schedule ✓", true);
         render();
         return;
       }
@@ -347,56 +365,29 @@
 
     async function applyAuthState() {
       if (adminPin) {
-        testPin(adminPin).then(isValid => {
-          if (isValid) {
-            isLocked = false;
-            document.body.classList.remove("locked");
-            document.querySelectorAll(".edit-only").forEach(el => el.style.display = "inline-flex");
-            document.getElementById("lockBtn").textContent = "🔓 Unlocked (Click to Lock)";
-            document.getElementById("lockBtn").className = "btn-unlock";
-            setSyncPill("Supabase Live ✓", true);
-            render();
-            pullFromCloud(); 
-          } else {
-            localStorage.removeItem(AUTH_KEY);
-            adminPin = null;
-            applyAuthState(); 
-          }
-        });
-      } else {
-        isLocked = true;
-        document.body.classList.add("locked");
-        document.querySelectorAll(".edit-only").forEach(el => el.style.display = "none");
-        document.getElementById("lockBtn").textContent = "🔒 Unlock to Edit";
-        document.getElementById("lockBtn").className = "btn-lock";
-        
-        if (roster.days[0].date !== "11/30" && roster.days[0].date !== "12/1") {
-           roster = structuredClone(DEFAULT_DATA);
-           localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
-        }
-        
-        render();
-
-        setSyncPill("Pulling latest...");
-        try {
-          const res = await fetch(`${WORKER_URL}/api/roster?week=${encodeURIComponent(getWeekId())}`);
-          if (res.ok) {
-            const row = await res.json();
-            if (row && row.data) {
-              roster = row.data;
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
-              render();
-              setSyncPill("Live Schedule ✓", true);
-            } else {
-              setSyncPill("Live (No Data)", true);
-            }
-          } else {
-            setSyncPill("🔒 View Only");
-          }
-        } catch {
-          setSyncPill("Offline (Local)");
+        const isValid = await testPin(adminPin);
+        if (isValid) {
+          isLocked = false;
+          document.body.classList.remove("locked");
+          document.querySelectorAll(".edit-only").forEach(el => el.style.display = "inline-flex");
+          document.getElementById("lockBtn").textContent = "🔓 Unlocked (Click to Lock)";
+          document.getElementById("lockBtn").className = "btn-unlock";
+          render();
+          await pullFromCloud(true);
+          return;
+        } else {
+          localStorage.removeItem(AUTH_KEY);
+          adminPin = null;
         }
       }
+
+      isLocked = true;
+      document.body.classList.add("locked");
+      document.querySelectorAll(".edit-only").forEach(el => el.style.display = "none");
+      document.getElementById("lockBtn").textContent = "🔒 Unlock to Edit";
+      document.getElementById("lockBtn").className = "btn-lock";
+      render();
+      await pullFromCloud(true);
     }
 
     function setTheme(themeName) {
@@ -484,32 +475,44 @@
         });
         if (!res.ok) throw new Error(await res.text());
         setSyncPill("Supabase Live ✓", true);
-      } catch {
+      } catch (err) {
+        console.error("Save error:", err);
         setSyncPill("Offline (Saved Locally)");
       }
     }
 
-    async function pullFromCloud() {
-      if (isLocked) return;
+    async function pullFromCloud(silent = false) {
       if (!WORKER_URL) {
-        alert("Add your Cloudflare Worker URL first.");
-        return;
+        if (!silent) alert("Add your Cloudflare Worker URL first.");
+        return false;
       }
+      const weekId = getWeekId();
       try {
-        setSyncPill("Pulling...");
-        const res = await fetch(`${WORKER_URL}/api/roster?week=${encodeURIComponent(getWeekId())}`);
+        setSyncPill(`Loading ${weekId}...`);
+        // Added _t timestamp to prevent browser/CDN caching stale empty responses
+        const res = await fetch(`${WORKER_URL}/api/roster?week=${encodeURIComponent(weekId)}&_t=${Date.now()}`, {
+          cache: "no-store"
+        });
         if (!res.ok) throw new Error(await res.text());
-        const row = await res.json();
-        if (row && row.data) {
-          roster = row.data;
+        const raw = await res.json();
+        const cloudRoster = extractRosterData(raw);
+
+        if (cloudRoster) {
+          roster = cloudRoster;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
-          setSyncPill("Supabase Live ✓", true);
+          setSyncPill(isLocked ? `Live (${weekId}) ✓` : `Supabase Live (${weekId}) ✓`, true);
           render();
+          return true;
         } else {
-          setSyncPill("Supabase Connected (No Row Yet)", true);
+          setSyncPill(`No Cloud Row (${weekId})`, false);
+          render();
+          return false;
         }
-      } catch {
-        setSyncPill("Pull Failed");
+      } catch (err) {
+        console.error("Pull error:", err);
+        setSyncPill("Offline (Local Cache)");
+        render();
+        return false;
       }
     }
 
@@ -660,7 +663,7 @@
       }).join("");
 
       const badgeHtml = hourly
-        ? `<span class="role-badge role-hourly">Hourly (${rate}/hr · $12/hr 4:30–7am)</span>`
+        ? `<span class="role-badge role-hourly">Hourly ($${rate}/hr · $12/hr 4:30–7am)</span>`
         : `<span class="role-badge role-perm">Permanent Staff</span>`;
 
       const paySectionHtml = hourly ? `
@@ -668,7 +671,7 @@
           <label for="rateInput">Standard Rate ($/hr):</label>
           <input type="number" id="rateInput" step="0.5" min="0" value="${rate}" ${isLocked ? 'disabled' : ''} />
           <span style="color:var(--muted); font-size:0.82rem;">4:30am–7:00am = <strong>$12/hr</strong></span>
-          <span>Est. Weekly Pay: <span class="pay-amount" id="estPayDisplay">${totalPay.toFixed(2)}</span></span>
+          <span>Est. Weekly Pay: <span class="pay-amount" id="estPayDisplay">$${totalPay.toFixed(2)}</span></span>
         </div>
       ` : "";
 
@@ -706,29 +709,7 @@
         const person = roster.staff[idx];
         const pay = person.shifts.reduce((sum, s) => sum + calcShiftPay(s, staffName, safeRate), 0);
         const el = document.getElementById("estPayDisplay");
-        if (el) el.textContent = `${pay.toFixed(2)}`;
-
-        const rows = document.querySelectorAll("#rosterTable tbody tr");
-        const sorted = getSortedStaffIndices();
-        const rowPos = sorted.findIndex(r => r.idx === Number(idx));
-        const row = rows[rowPos];
-        if (row) {
-          const cell = row.querySelector(".total-col");
-          if (cell) {
-            let hrs = 0, shifts = 0;
-            person.shifts.forEach(s => {
-              const h = parseHours(s);
-              const c = (s || "").trim().toUpperCase();
-              if (h > 0 || c === "AM" || c === "PM") shifts++;
-              hrs += h;
-            });
-            if (isHourlyStaff(person.name)) {
-              cell.innerHTML = `${hrs.toFixed(1)}h`;
-            } else {
-              cell.innerHTML = `${shifts} shifts`;
-            }
-          }
-        }
+        if (el) el.textContent = `$${pay.toFixed(2)}`;
       }
     }
 
@@ -752,7 +733,7 @@
       });
       if (totalHrs > 0) {
         lines.push(`Total: ${totalHrs.toFixed(2)} hrs`);
-        if (hourly && totalPay > 0) lines.push(`Est. Pay: ${totalPay.toFixed(2)}`);
+        if (hourly && totalPay > 0) lines.push(`Est. Pay: $${totalPay.toFixed(2)}`);
       }
       navigator.clipboard.writeText(lines.join("\n")).then(() => alert("Copied schedule to clipboard!"));
     }
@@ -780,9 +761,7 @@
         if (filterVal !== "ALL" && String(rIdx) !== filterVal) return;
 
         let rowHrs = 0;
-        let rowPay = 0;
         let shiftCount = 0;
-        const rate = getStaffRate(person.name);
 
         html += `<tr><td class="staff-col">${person.name}</td>`;
         person.shifts.forEach((val, cIdx) => {
@@ -790,7 +769,6 @@
           const clean = (val || "").trim().toUpperCase();
           if (hrs > 0 || clean === "AM" || clean === "PM") shiftCount++;
           rowHrs += hrs;
-          rowPay += calcShiftPay(val, person.name, rate);
 
           html += `<td class="editable ${getCellClass(val)}" onclick="openModal('staff', ${rIdx}, ${cIdx})">${val || ""}</td>`;
         });
@@ -904,70 +882,57 @@
       render();
     }
 
-    async function previousWeek() {
-      if (isLocked) return;
-      
-      if (!confirm("Go back to the previous week (-7 days)?")) {
-        return;
-      }
-
-      // Move dates back
+    function shiftDatesByDays(offsetDays) {
       const yr = roster.year || 2026;
       roster.days.forEach(d => {
         const [m, day] = d.date.split("/").map(Number);
-        const dt = new Date(yr, m - 1, day - 7);
+        const dt = new Date(yr, m - 1, day + offsetDays);
         roster.year = dt.getFullYear();
         d.date = `${dt.getMonth() + 1}/${dt.getDate()}`;
         d.day = DAY_NAMES[dt.getDay()];
         d.short = DAY_SHORTS[dt.getDay()];
       });
-
-      // Pull from the database
-      setSyncPill("Pulling past data...");
-      try {
-        const res = await fetch(`${WORKER_URL}/api/roster?week=${encodeURIComponent(getWeekId())}`);
-        if (res.ok) {
-          const row = await res.json();
-          if (row && row.data) {
-            roster = row.data;
-            setSyncPill("Past Data Loaded ✓", true);
-          } else {
-            setSyncPill("No Data for that Week", true);
-          }
-        }
-      } catch {
-        setSyncPill("Offline");
-      }
-
-      render();
     }
 
+    // View previous week (-7 days) and load from Supabase
+    async function previousWeek() {
+      shiftDatesByDays(-7);
+      const found = await pullFromCloud(true);
+      if (!found) {
+        roster.staff.forEach(s => s.shifts = ["", "", "", "", "", "", ""]);
+        roster.days.forEach(d => { d.event = ""; d.prog = ""; });
+        roster.dutyOfficer = { AM: ["-","-","-","-","-","-","-"], PM: ["-","-","-","-","-","-","-"] };
+        render();
+      }
+    }
+
+    // View next week (+7 days) and load from Supabase (does NOT overwrite database)
+    async function nextWeekView() {
+      shiftDatesByDays(7);
+      const found = await pullFromCloud(true);
+      if (!found) {
+        roster.staff.forEach(s => s.shifts = ["", "", "", "", "", "", ""]);
+        roster.days.forEach(d => { d.event = ""; d.prog = ""; });
+        roster.dutyOfficer = { AM: ["-","-","-","-","-","-","-"], PM: ["-","-","-","-","-","-","-"] };
+        render();
+      }
+    }
+
+    // Admin tool: Copy current week's shifts into next week and save to Supabase
     function cloneNextWeek() {
       if (isLocked) return;
       
-      exportJSON(); 
-
-      if (!confirm("Backup downloaded! Advance dates by +7 days? (This will COPY the current shifts so you can edit them).")) {
+      if (!confirm("Copy current shifts to Next Week (+7 days) and save to Supabase?")) {
         return;
       }
 
-      // Move dates forward, BUT keep the shifts!
-      const yr = roster.year || 2026;
+      shiftDatesByDays(7);
       roster.days.forEach(d => {
-        const [m, day] = d.date.split("/").map(Number);
-        const dt = new Date(yr, m - 1, day + 7);
-        roster.year = dt.getFullYear();
-        d.date = `${dt.getMonth() + 1}/${dt.getDate()}`;
-        d.day = DAY_NAMES[dt.getDay()];
-        d.short = DAY_SHORTS[dt.getDay()];
-        // We only clear the events/programs, not the shifts
         d.event = "";
         d.prog = "";
       });
 
-      // SAVE to database immediately
       saveState();
-      setSyncPill("Copied to Next Week", true);
       render();
     }
 
