@@ -321,13 +321,12 @@
       <button type="button" onclick="window.print()">🖨️ Print PDF</button>
       <button type="button" onclick="openHelpModal()">❓ Help</button>
       
-      <!-- Admin Buttons (Hidden by default) -->
+      <button type="button" class="btn-secondary edit-only" onclick="previousWeek()">← Previous Week</button>
+      <button type="button" class="btn-accent edit-only" onclick="cloneNextWeek()">Next Week →</button>
+
       <button type="button" class="btn-purple edit-only" onclick="toggleRamadhanMode()">🌙 Ramadhan</button>
       <button type="button" class="edit-only" onclick="pullFromCloud()">🔄 Pull Cloud</button>
       <button type="button" class="edit-only" onclick="addStaffPrompt()">+ Staff</button>
-      
-      <button type="button" class="btn-secondary edit-only" onclick="previousWeek()">← Previous Week</button>
-      <button type="button" class="btn-accent edit-only" onclick="cloneNextWeek()">Next Week →</button>
     </div>
   </header>
 
@@ -413,7 +412,7 @@
           <li><strong>🌙 Ramadhan Mode:</strong> Adds special overnight presets and activates the 4:30am-7am $12/hr rate logic.</li>
           <li><strong>🔄 Pull Cloud:</strong> Downloads the latest saved data from the database (overwrites what's on screen).</li>
           <li><strong>+ Staff:</strong> Adds a new blank row for a new employee.</li>
-          <li><strong>Previous / Next Week:</strong> Advances the calendar by 7 days. "Next Week" downloads a JSON backup and clears the table for a fresh start.</li>
+          <li><strong>Previous / Next Week:</strong> Moves the calendar by 7 days. "Next Week" downloads a JSON backup and clears the table for a fresh start.</li>
         </ul>
 
         <h4>⚠️ Auto-checks OFF/REST conflicts</h4>
@@ -1093,10 +1092,16 @@
     async function previousWeek() {
       if (isLocked) return;
       
-      if (!confirm("Go back to the previous week (-7 days) and load its data?")) {
+      if (!confirm("Go back to the previous week (-7 days)?")) {
         return;
       }
 
+      // Save current week to local memory before moving
+      let localCache = JSON.parse(localStorage.getItem("roster_history_cache")) || {};
+      localCache[getWeekId()] = roster; 
+      localStorage.setItem("roster_history_cache", JSON.stringify(localCache));
+
+      // Move dates back
       const yr = roster.year || 2026;
       roster.days.forEach(d => {
         const [m, day] = d.date.split("/").map(Number);
@@ -1107,27 +1112,36 @@
         d.short = DAY_SHORTS[dt.getDay()];
       });
 
+      const newWeekId = getWeekId();
+
+      // 1. Try to load from local browser cache first (instant)
+      if (localCache[newWeekId]) {
+        roster = localCache[newWeekId];
+        setSyncPill("Past Data Loaded (Local)", true);
+        render();
+        return;
+      }
+
+      // 2. If not in local cache, try to pull from Cloud
       setSyncPill("Pulling past data...");
       try {
-        const res = await fetch(`${WORKER_URL}/api/roster?week=${encodeURIComponent(getWeekId())}`);
+        const res = await fetch(`${WORKER_URL}/api/roster?week=${encodeURIComponent(newWeekId)}`);
         if (res.ok) {
           const row = await res.json();
           if (row && row.data) {
             roster = row.data;
-            setSyncPill("Past Data Loaded ✓", true);
+            setSyncPill("Past Data Loaded (Cloud) ✓", true);
           } else {
             setSyncPill("No Data for that Week", true);
+            // If there's truly no data, give a blank table
             roster.staff.forEach(person => person.shifts = ["", "", "", "", "", "", ""]);
             ["AM", "PM"].forEach(slot => roster.dutyOfficer[slot] = ["", "", "", "", "", "", ""]);
           }
-        } else {
-          setSyncPill("Pull Failed");
         }
       } catch {
         setSyncPill("Offline");
       }
 
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
       render();
     }
 
@@ -1136,10 +1150,16 @@
       
       exportJSON(); 
 
-      if (!confirm("Backup downloaded! Advance dates by +7 days and start with a blank schedule for next week?")) {
+      if (!confirm("Backup downloaded! Advance dates by +7 days and start with a blank schedule?")) {
         return;
       }
 
+      // Save current week to local memory
+      let localCache = JSON.parse(localStorage.getItem("roster_history_cache")) || {};
+      localCache[getWeekId()] = roster; 
+      localStorage.setItem("roster_history_cache", JSON.stringify(localCache));
+
+      // Move dates forward
       const yr = roster.year || 2026;
       roster.days.forEach(d => {
         const [m, day] = d.date.split("/").map(Number);
@@ -1152,6 +1172,7 @@
         d.prog = "";
       });
 
+      // Wipe the table blank
       roster.staff.forEach(person => {
         person.shifts = ["", "", "", "", "", "", ""];
       });
@@ -1160,8 +1181,7 @@
         roster.dutyOfficer[slot] = ["", "", "", "", "", "", ""];
       });
 
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
-      setSyncPill("New Blank Week (Not Saved to Cloud Yet)", true);
+      setSyncPill("New Blank Week", true);
       render();
     }
 
