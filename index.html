@@ -37,6 +37,7 @@
     .btn-unlock { background: rgba(52, 211, 153, 0.15); color: var(--green); border-color: var(--green); }
     .alert-box { background: rgba(248, 113, 113, 0.14); border: 1px solid rgba(248, 113, 113, 0.4); color: #fecaca; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.86rem; display: none; }
     .alert-box strong { color: var(--red); }
+    .info-box { background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); color: #e0f2fe; border-radius: 10px; padding: 9px 14px; margin-bottom: 14px; font-size: 0.84rem; display: none; }
     .ramadhan-banner { background: rgba(192, 132, 252, 0.12); border: 1px solid rgba(192, 132, 252, 0.35); color: #f3e8ff; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.85rem; display: none; }
     .focus-card { background: var(--card); border: 1px solid var(--accent); border-radius: 12px; padding: 14px; margin-bottom: 16px; display: none; }
     .focus-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
@@ -92,7 +93,7 @@
     @page { size: landscape; margin: 8mm; }
     @media print {
       body { background: #ffffff !important; color: #111827 !important; padding: 0 !important; max-width: 100% !important; font-size: 9pt !important; }
-      .toolbar, .footer-bar, .modal-backdrop, .no-print, #focusCard { display: none !important; }
+      .toolbar, .footer-bar, .modal-backdrop, .no-print, #focusCard, #weekNotice { display: none !important; }
       header { background: #ffffff !important; margin-bottom: 6px !important; padding: 6px 0 !important; border-radius: 0 !important; border: none !important; border-bottom: 1px solid #cbd5e1 !important; }
       header h1 { font-size: 12pt !important; }
       .table-wrap { overflow: visible !important; background: #ffffff !important; border: 1px solid #94a3b8 !important; border-radius: 6px !important; margin-bottom: 8px !important; break-inside: avoid; }
@@ -123,17 +124,17 @@
         <option value="dim">🌘 Dim Mode (Default)</option>
         <option value="dark">🌑 Dark Mode</option>
       </select>
-      
+
       <button type="button" onclick="previousWeek()">← Prev Week</button>
       <button type="button" onclick="nextWeekView()">Next Week →</button>
       <button type="button" onclick="pullFromCloud(true)">🔄 Refresh</button>
 
       <button type="button" id="lockBtn" class="btn-lock" onclick="toggleLock()">🔒 Unlock to Edit</button>
-      
+
       <button type="button" onclick="openQrModal()">📱 QR Code</button>
       <button type="button" onclick="window.print()">🖨️ Print PDF</button>
       <button type="button" onclick="openHelpModal()">❓ Help</button>
-      
+
       <button type="button" class="btn-accent edit-only" onclick="cloneNextWeek()">📋 Copy to Next Week</button>
       <button type="button" class="btn-purple edit-only" onclick="toggleRamadhanMode()">🌙 Ramadhan</button>
       <button type="button" class="edit-only" onclick="addStaffPrompt()">+ Staff</button>
@@ -144,6 +145,7 @@
     <strong>🌙 Ramadhan Night & Suhoor Planning Active:</strong> Overnight ranges (such as <code>9PM-4AM</code> or <code>10PM-6AM</code>) are calculated across midnight automatically, and any hours between <strong>04:30 – 07:00</strong> use the <strong>$12/hr</strong> rate for hourly staff.
   </div>
 
+  <div id="weekNotice" class="info-box"></div>
   <div id="conflictBanner" class="alert-box"></div>
   <div id="focusCard" class="focus-card"></div>
 
@@ -254,7 +256,7 @@
         { date: "12/1",  day: "Tuesday",   short: "TUE", event: "perdaus camp",     prog: "UAD:WHOLE L1 D/S" },
         { date: "12/2",  day: "Wednesday", short: "WED", event: "perdaus camp",     prog: "SELAWAT MUSLIMAH:L1 D/S, U.HADI:MPH" },
         { date: "12/3",  day: "Thursday",  short: "THUR",event: "perdaus camp",     prog: "UAR: MPH, Y&T:MPH" },
-        { date: "12/4",  day: "Friday",    short: "FRI", event: "",                 prog: "U.KZ:MPH" },
+        { date: "12/4",  day: "Friday",    short: "",                 prog: "U.KZ:MPH" },
         { date: "12/5",  day: "Saturday",  short: "SAT", event: "CONVERTS CHIT CHAT", prog: "TAJWID & ARAB:L1 D/S, U.HAKIIM:MPH" },
         { date: "12/6",  day: "Sunday",    short: "SUN", event: "NACLI",            prog: "U.HAZIQ:MPH" }
       ],
@@ -291,11 +293,10 @@
     let isLocked = true;
     let adminPin = localStorage.getItem(AUTH_KEY) || null;
 
-    // Helper: Safely unwrap whatever format the Cloudflare Worker / Supabase returns
     function extractRosterData(payload) {
       if (!payload) return null;
       const row = Array.isArray(payload) ? payload[0] : payload;
-      if (!row) return null;
+      if (!row || row.week_id === "TEST_PIN_CHECK") return null;
       let data = row.data !== undefined ? row.data : row;
       if (typeof data === "string") {
         try { data = JSON.parse(data); } catch { return null; }
@@ -304,6 +305,25 @@
         return data;
       }
       return null;
+    }
+
+    function hasAnyShiftData(data) {
+      if (!data || !Array.isArray(data.staff)) return false;
+      return data.staff.some(person =>
+        Array.isArray(person.shifts) && person.shifts.some(s => String(s || "").trim() !== "")
+      );
+    }
+
+    function setWeekNotice(message = "") {
+      const box = document.getElementById("weekNotice");
+      if (!box) return;
+      if (message) {
+        box.style.display = "block";
+        box.innerHTML = message;
+      } else {
+        box.style.display = "none";
+        box.innerHTML = "";
+      }
     }
 
     function isHourlyStaff(name) {
@@ -315,16 +335,27 @@
       return roster.staff.map((person, idx) => ({ person, idx }));
     }
 
-    function toggleLock() {
-      if (!isLocked) {
-        isLocked = true;
-        adminPin = null;
-        localStorage.removeItem(AUTH_KEY);
+    function applyLockUI() {
+      if (isLocked) {
         document.body.classList.add("locked");
         document.querySelectorAll(".edit-only").forEach(el => el.style.display = "none");
         document.getElementById("lockBtn").textContent = "🔒 Unlock to Edit";
         document.getElementById("lockBtn").className = "btn-lock";
-        setSyncPill("Live Schedule ✓", true);
+      } else {
+        document.body.classList.remove("locked");
+        document.querySelectorAll(".edit-only").forEach(el => el.style.display = "inline-flex");
+        document.getElementById("lockBtn").textContent = "🔓 Unlocked (Click to Lock)";
+        document.getElementById("lockBtn").className = "btn-unlock";
+      }
+    }
+
+    async function toggleLock() {
+      if (!isLocked) {
+        isLocked = true;
+        adminPin = null;
+        localStorage.removeItem(AUTH_KEY);
+        applyLockUI();
+        setSyncPill(`Live (${getWeekId()}) ✓`, true);
         render();
         return;
       }
@@ -332,32 +363,34 @@
       const pin = prompt("Enter Admin PIN to unlock editing:");
       if (!pin) return;
 
-      testPin(pin).then(isValid => {
-        if (isValid) {
-          isLocked = false;
-          adminPin = pin;
-          localStorage.setItem(AUTH_KEY, pin);
-          document.body.classList.remove("locked");
-          document.querySelectorAll(".edit-only").forEach(el => el.style.display = "inline-flex");
-          document.getElementById("lockBtn").textContent = "🔓 Unlocked (Click to Lock)";
-          document.getElementById("lockBtn").className = "btn-unlock";
-          setSyncPill("Supabase Live ✓", true);
-          render();
-        } else {
-          alert("Incorrect PIN! Try again or contact admin.");
-        }
-      });
+      const isValid = await testPin(pin);
+      if (isValid) {
+        isLocked = false;
+        adminPin = pin;
+        localStorage.setItem(AUTH_KEY, pin);
+        applyLockUI();
+        setSyncPill(`Supabase Live (${getWeekId()}) ✓`, true);
+        render();
+      } else {
+        alert("Incorrect PIN! Try again or contact admin.");
+      }
     }
 
     async function testPin(pin) {
-      if (!WORKER_URL) return true; 
+      if (!WORKER_URL) return true;
       try {
-        const res = await fetch(`${WORKER_URL}/api/roster`, {
+        const res = await fetch(`${WORKER_URL}/api/health`, {
+          method: "GET",
+          headers: { "x-edit-pin": pin },
+          cache: "no-store"
+        });
+        if (!res.ok) return false;
+        const testWrite = await fetch(`${WORKER_URL}/api/roster`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-edit-pin": pin },
-          body: JSON.stringify({ week_id: "TEST_PIN_CHECK", data: {} })
+          body: JSON.stringify({ week_id: "__PIN_CHECK__", data: null })
         });
-        return res.ok;
+        return testWrite.status !== 401;
       } catch {
         return false;
       }
@@ -365,27 +398,11 @@
 
     async function applyAuthState() {
       if (adminPin) {
-        const isValid = await testPin(adminPin);
-        if (isValid) {
-          isLocked = false;
-          document.body.classList.remove("locked");
-          document.querySelectorAll(".edit-only").forEach(el => el.style.display = "inline-flex");
-          document.getElementById("lockBtn").textContent = "🔓 Unlocked (Click to Lock)";
-          document.getElementById("lockBtn").className = "btn-unlock";
-          render();
-          await pullFromCloud(true);
-          return;
-        } else {
-          localStorage.removeItem(AUTH_KEY);
-          adminPin = null;
-        }
+        isLocked = false;
+      } else {
+        isLocked = true;
       }
-
-      isLocked = true;
-      document.body.classList.add("locked");
-      document.querySelectorAll(".edit-only").forEach(el => el.style.display = "none");
-      document.getElementById("lockBtn").textContent = "🔒 Unlock to Edit";
-      document.getElementById("lockBtn").className = "btn-lock";
+      applyLockUI();
       render();
       await pullFromCloud(true);
     }
@@ -451,7 +468,7 @@
     function scheduleSave() {
       if (isLocked) return;
       clearTimeout(syncTimer);
-      syncTimer = setTimeout(saveState, 400);
+      syncTimer = setTimeout(saveState, 350);
     }
 
     async function saveState() {
@@ -463,6 +480,7 @@
         return;
       }
 
+      const weekId = getWeekId();
       try {
         setSyncPill("Syncing...");
         const headers = { "Content-Type": "application/json" };
@@ -471,10 +489,11 @@
         const res = await fetch(`${WORKER_URL}/api/roster`, {
           method: "POST",
           headers: headers,
-          body: JSON.stringify({ week_id: getWeekId(), data: roster })
+          body: JSON.stringify({ week_id: weekId, data: roster })
         });
         if (!res.ok) throw new Error(await res.text());
-        setSyncPill("Supabase Live ✓", true);
+        setSyncPill(`Supabase Live (${weekId}) ✓`, true);
+        if (hasAnyShiftData(roster)) setWeekNotice("");
       } catch (err) {
         console.error("Save error:", err);
         setSyncPill("Offline (Saved Locally)");
@@ -489,7 +508,6 @@
       const weekId = getWeekId();
       try {
         setSyncPill(`Loading ${weekId}...`);
-        // Added _t timestamp to prevent browser/CDN caching stale empty responses
         const res = await fetch(`${WORKER_URL}/api/roster?week=${encodeURIComponent(weekId)}&_t=${Date.now()}`, {
           cache: "no-store"
         });
@@ -500,11 +518,17 @@
         if (cloudRoster) {
           roster = cloudRoster;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
-          setSyncPill(isLocked ? `Live (${weekId}) ✓` : `Supabase Live (${weekId}) ✓`, true);
+          setSyncPill(`Supabase Live (${weekId}) ✓`, true);
+          if (!hasAnyShiftData(cloudRoster)) {
+            setWeekNotice(`ℹ️ Week <strong>${weekId}</strong> exists in Supabase, but its shift cells are currently blank.`);
+          } else {
+            setWeekNotice("");
+          }
           render();
           return true;
         } else {
           setSyncPill(`No Cloud Row (${weekId})`, false);
+          setWeekNotice(`ℹ️ No saved schedule found in Supabase for week starting <strong>${weekId}</strong>.`);
           render();
           return false;
         }
@@ -809,7 +833,7 @@
 
     function openModal(section, rowIdx, colIdx) {
       if (isLocked) return;
-      
+
       activeEdit = { section, rowIdx, colIdx };
       const dayInfo = `${roster.days[colIdx].day} ${roster.days[colIdx].date}`;
       const presetsDiv = document.getElementById("presetButtons");
@@ -894,7 +918,6 @@
       });
     }
 
-    // View previous week (-7 days) and load from Supabase
     async function previousWeek() {
       shiftDatesByDays(-7);
       const found = await pullFromCloud(true);
@@ -906,7 +929,6 @@
       }
     }
 
-    // View next week (+7 days) and load from Supabase (does NOT overwrite database)
     async function nextWeekView() {
       shiftDatesByDays(7);
       const found = await pullFromCloud(true);
@@ -918,20 +940,14 @@
       }
     }
 
-    // Admin tool: Copy current week's shifts into next week and save to Supabase
     function cloneNextWeek() {
       if (isLocked) return;
-      
-      if (!confirm("Copy current shifts to Next Week (+7 days) and save to Supabase?")) {
-        return;
-      }
-
+      if (!confirm("Copy current shifts to Next Week (+7 days) and save to Supabase?")) return;
       shiftDatesByDays(7);
       roster.days.forEach(d => {
         d.event = "";
         d.prog = "";
       });
-
       saveState();
       render();
     }
