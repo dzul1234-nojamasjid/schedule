@@ -1110,7 +1110,6 @@
         d.date = `${dt.getMonth() + 1}/${dt.getDate()}`;
         d.day = DAY_NAMES[dt.getDay()];
         d.short = DAY_SHORTS[dt.getDay()];
-        // We do NOT clear events or shifts here yet
       });
 
       // Automatically pull the historical data from Supabase for that week
@@ -1135,6 +1134,9 @@
         setSyncPill("Offline");
       }
 
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
+      render();
+    }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
       render();
     }
@@ -1173,8 +1175,12 @@
         roster.dutyOfficer[slot] = ["", "", "", "", "", "", ""];
       });
 
-      // 6. Save and re-render
-      saveState();
+      // 6. Save ONLY to local browser memory. 
+      // It will only sync to Supabase when she starts typing a shift!
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
+      
+      // Update the cloud status text so she knows it's a new blank page
+      setSyncPill("New Blank Week (Not Saved to Cloud Yet)", true);
       render();
     }
 
