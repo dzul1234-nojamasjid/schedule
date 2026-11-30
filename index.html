@@ -654,7 +654,7 @@
       }).join("");
 
       const badgeHtml = hourly
-        ? `<span class="role-badge role-hourly">Hourly (${rate}/hr · $12/hr 4:30–7am)</span>`
+        ? `<span class="role-badge role-hourly">Hourly ($${rate}/hr · $12/hr 4:30–7am)</span>`
         : `<span class="role-badge role-perm">Permanent Staff</span>`;
 
       const paySectionHtml = hourly ? `
@@ -662,7 +662,7 @@
           <label for="rateInput">Standard Rate ($/hr):</label>
           <input type="number" id="rateInput" step="0.5" min="0" value="${rate}" ${isLocked ? 'disabled' : ''} />
           <span style="color:var(--muted); font-size:0.82rem;">4:30am–7:00am = <strong>$12/hr</strong></span>
-          <span>Est. Weekly Pay: <span class="pay-amount" id="estPayDisplay">${totalPay.toFixed(2)}</span></span>
+          <span>Est. Weekly Pay: <span class="pay-amount" id="estPayDisplay">$${totalPay.toFixed(2)}</span></span>
         </div>
       ` : "";
 
@@ -700,7 +700,7 @@
         const person = roster.staff[idx];
         const pay = person.shifts.reduce((sum, s) => sum + calcShiftPay(s, staffName, safeRate), 0);
         const el = document.getElementById("estPayDisplay");
-        if (el) el.textContent = `${pay.toFixed(2)}`;
+        if (el) el.textContent = `$${pay.toFixed(2)}`;
 
         const rows = document.querySelectorAll("#rosterTable tbody tr");
         const sorted = getSortedStaffIndices();
@@ -746,7 +746,7 @@
       });
       if (totalHrs > 0) {
         lines.push(`Total: ${totalHrs.toFixed(2)} hrs`);
-        if (hourly && totalPay > 0) lines.push(`Est. Pay: ${totalPay.toFixed(2)}`);
+        if (hourly && totalPay > 0) lines.push(`Est. Pay: $${totalPay.toFixed(2)}`);
       }
       navigator.clipboard.writeText(lines.join("\n")).then(() => alert("Copied schedule to clipboard!"));
     }
