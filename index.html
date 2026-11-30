@@ -274,7 +274,6 @@
       margin-bottom: 12px;
     }
 
-    /* Help Modal specific */
     .help-content { text-align: left; font-size: 0.85rem; line-height: 1.5; color: var(--text); }
     .help-content h4 { color: var(--accent); margin-top: 12px; margin-bottom: 4px; font-size: 0.9rem; }
     .help-content ul { margin-left: 20px; margin-bottom: 12px; }
@@ -326,6 +325,7 @@
       <button type="button" class="btn-purple edit-only" onclick="toggleRamadhanMode()">🌙 Ramadhan</button>
       <button type="button" class="edit-only" onclick="pullFromCloud()">🔄 Pull Cloud</button>
       <button type="button" class="edit-only" onclick="addStaffPrompt()">+ Staff</button>
+      
       <button type="button" class="btn-secondary edit-only" onclick="previousWeek()">← Previous Week</button>
       <button type="button" class="btn-accent edit-only" onclick="cloneNextWeek()">Next Week →</button>
     </div>
@@ -413,7 +413,7 @@
           <li><strong>🌙 Ramadhan Mode:</strong> Adds special overnight presets and activates the 4:30am-7am $12/hr rate logic.</li>
           <li><strong>🔄 Pull Cloud:</strong> Downloads the latest saved data from the database (overwrites what's on screen).</li>
           <li><strong>+ Staff:</strong> Adds a new blank row for a new employee.</li>
-          <li><strong>Next Week →:</strong> Automatically shifts all dates by +7 days and clears events/programs for the new week.</li>
+          <li><strong>Previous / Next Week:</strong> Advances the calendar by 7 days. "Next Week" downloads a JSON backup and clears the table for a fresh start.</li>
         </ul>
 
         <h4>⚠️ Auto-checks OFF/REST conflicts</h4>
@@ -486,7 +486,6 @@
       return HOURLY_STAFF_NAMES.some(h => lower === h || lower.startsWith(h + " "));
     }
 
-    // FIX: Sorts by the exact order they appear in the 'roster.staff' array, NOT alphabetically.
     function getSortedStaffIndices() {
       return roster.staff.map((person, idx) => ({ person, idx }));
     }
@@ -909,7 +908,6 @@
               if (h > 0 || c === "AM" || c === "PM") shifts++;
               hrs += h;
             });
-            // FIX: Only show hours for part-timers
             if (isHourlyStaff(person.name)) {
               cell.innerHTML = `${hrs.toFixed(1)}h`;
             } else {
@@ -954,8 +952,6 @@
 
       const sortedRows = getSortedStaffIndices();
       const table = document.getElementById("rosterTable");
-      
-      // FIX: Header changed to match boss's request
       let html = `<thead><tr><th class="staff-col">NAME OF STAFF</th>`;
       roster.days.forEach((d, idx) => {
         html += `
@@ -985,7 +981,6 @@
           html += `<td class="editable ${getCellClass(val)}" onclick="openModal('staff', ${rIdx}, ${cIdx})">${val || ""}</td>`;
         });
 
-        // FIX: Total logic refined based on full-timer vs part-timer
         let totalLabel = "—";
         if (isHourlyStaff(person.name)) {
           if (rowHrs > 0) totalLabel = `${rowHrs.toFixed(1)}h`;
@@ -1112,18 +1107,16 @@
         d.short = DAY_SHORTS[dt.getDay()];
       });
 
-      // Automatically pull the historical data from Supabase for that week
       setSyncPill("Pulling past data...");
       try {
         const res = await fetch(`${WORKER_URL}/api/roster?week=${encodeURIComponent(getWeekId())}`);
         if (res.ok) {
           const row = await res.json();
           if (row && row.data) {
-            roster = row.data; // Restore the old data!
+            roster = row.data;
             setSyncPill("Past Data Loaded ✓", true);
           } else {
             setSyncPill("No Data for that Week", true);
-            // If there's no data (e.g., going back too far), clear it
             roster.staff.forEach(person => person.shifts = ["", "", "", "", "", "", ""]);
             ["AM", "PM"].forEach(slot => roster.dutyOfficer[slot] = ["", "", "", "", "", "", ""]);
           }
@@ -1137,22 +1130,16 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
       render();
     }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
-      render();
-    }
 
     function cloneNextWeek() {
       if (isLocked) return;
       
-      // 1. Automatically trigger the backup export
       exportJSON(); 
 
-      // 2. Ask for confirmation
       if (!confirm("Backup downloaded! Advance dates by +7 days and start with a blank schedule for next week?")) {
         return;
       }
 
-      // 3. Advance dates and clear data
       const yr = roster.year || 2026;
       roster.days.forEach(d => {
         const [m, day] = d.date.split("/").map(Number);
@@ -1165,21 +1152,15 @@
         d.prog = "";
       });
 
-      // 4. Clear all shifts to give a blank table
       roster.staff.forEach(person => {
         person.shifts = ["", "", "", "", "", "", ""];
       });
       
-      // 5. Clear Duty Officers
       ["AM", "PM"].forEach(slot => {
         roster.dutyOfficer[slot] = ["", "", "", "", "", "", ""];
       });
 
-      // 6. Save ONLY to local browser memory. 
-      // It will only sync to Supabase when she starts typing a shift!
       localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
-      
-      // Update the cloud status text so she knows it's a new blank page
       setSyncPill("New Blank Week (Not Saved to Cloud Yet)", true);
       render();
     }
