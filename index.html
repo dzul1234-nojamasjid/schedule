@@ -326,7 +326,7 @@
       <button type="button" class="btn-purple edit-only" onclick="toggleRamadhanMode()">🌙 Ramadhan</button>
       <button type="button" class="edit-only" onclick="pullFromCloud()">🔄 Pull Cloud</button>
       <button type="button" class="edit-only" onclick="addStaffPrompt()">+ Staff</button>
-      <button type="button" class="btn-accent edit-only" onclick="previousWeek()">← Previous Week</button>
+      <button type="button" class="btn-secondary edit-only" onclick="previousWeek()">← Previous Week</button>
       <button type="button" class="btn-accent edit-only" onclick="cloneNextWeek()">Next Week →</button>
     </div>
   </header>
@@ -1095,25 +1095,47 @@
       render();
     }
 
-    function previousWeek() {
+    async function previousWeek() {
       if (isLocked) return;
       
-      if (!confirm("Go back to the previous week (-7 days)? (Current shifts will be kept so you can view them).")) {
+      if (!confirm("Go back to the previous week (-7 days) and load its data?")) {
         return;
       }
 
       const yr = roster.year || 2026;
       roster.days.forEach(d => {
         const [m, day] = d.date.split("/").map(Number);
-        const dt = new Date(yr, m - 1, day - 7); // Minus 7 days
+        const dt = new Date(yr, m - 1, day - 7);
         roster.year = dt.getFullYear();
         d.date = `${dt.getMonth() + 1}/${dt.getDate()}`;
         d.day = DAY_NAMES[dt.getDay()];
         d.short = DAY_SHORTS[dt.getDay()];
-        // Note: We do NOT clear events or shifts here, so she can see the history
+        // We do NOT clear events or shifts here yet
       });
 
-      saveState();
+      // Automatically pull the historical data from Supabase for that week
+      setSyncPill("Pulling past data...");
+      try {
+        const res = await fetch(`${WORKER_URL}/api/roster?week=${encodeURIComponent(getWeekId())}`);
+        if (res.ok) {
+          const row = await res.json();
+          if (row && row.data) {
+            roster = row.data; // Restore the old data!
+            setSyncPill("Past Data Loaded ✓", true);
+          } else {
+            setSyncPill("No Data for that Week", true);
+            // If there's no data (e.g., going back too far), clear it
+            roster.staff.forEach(person => person.shifts = ["", "", "", "", "", "", ""]);
+            ["AM", "PM"].forEach(slot => roster.dutyOfficer[slot] = ["", "", "", "", "", "", ""]);
+          }
+        } else {
+          setSyncPill("Pull Failed");
+        }
+      } catch {
+        setSyncPill("Offline");
+      }
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
       render();
     }
 
