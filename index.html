@@ -369,6 +369,12 @@
         document.querySelectorAll(".edit-only").forEach(el => el.style.display = "none");
         document.getElementById("lockBtn").textContent = "🔒 Unlock to Edit";
         document.getElementById("lockBtn").className = "btn-lock";
+        
+        if (roster.days[0].date !== "11/30" && roster.days[0].date !== "12/1") {
+           roster = structuredClone(DEFAULT_DATA);
+           localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
+        }
+        
         render();
 
         setSyncPill("Pulling latest...");
