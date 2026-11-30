@@ -6,231 +6,72 @@
   <title>Weekly Staff Roster • Crafted by dzul art</title>
   <style>
     :root {
-      --bg: #0b191c;
-      --card: #12262b;
-      --card-alt: #183238;
-      --border: #23474f;
-      --text: #e6f4f1;
-      --muted: #8fb3b8;
-      --accent: #14b8a6;
-      --accent-text: #04201e;
-      --green: #34d399;
-      --amber: #fbbf24;
-      --red: #f87171;
-      --purple: #c084fc;
+      --bg: #0b191c; --card: #12262b; --card-alt: #183238; --border: #23474f;
+      --text: #e6f4f1; --muted: #8fb3b8; --accent: #14b8a6; --accent-text: #04201e;
+      --green: #34d399; --amber: #fbbf24; --red: #f87171; --purple: #c084fc;
     }
-
     body[data-theme="dark"] {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-alt: #263349;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-text: #0f172a;
-      --green: #4ade80;
-      --amber: #fbbf24;
-      --red: #f87171;
-      --purple: #c084fc;
+      --bg: #0f172a; --card: #1e293b; --card-alt: #263349; --border: #334155;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --accent-text: #0f172a;
+      --green: #4ade80; --amber: #fbbf24; --red: #f87171; --purple: #c084fc;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      padding: 14px;
-      max-width: 1180px;
-      margin: 0 auto;
-      padding-bottom: 50px;
-      transition: background 0.2s, color 0.2s;
-    }
-
-    header {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-      padding: 14px 16px;
-    }
-
+    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 1180px; margin: 0 auto; padding-bottom: 50px; transition: background 0.2s, color 0.2s; }
+    header { background: var(--card); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; padding: 14px 16px; }
     header h1 { font-size: 1.25rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .sub-caption { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
-
-    .sync-pill {
-      font-size: 0.74rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(20, 184, 166, 0.16);
-      color: var(--accent);
-      border: 1px solid rgba(20, 184, 166, 0.35);
-    }
-
-    .ramadhan-pill {
-      font-size: 0.74rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(192, 132, 252, 0.18);
-      color: var(--purple);
-      border: 1px solid rgba(192, 132, 252, 0.4);
-      display: none;
-    }
-
+    .sync-pill { font-size: 0.74rem; padding: 3px 9px; border-radius: 999px; background: rgba(20, 184, 166, 0.16); color: var(--accent); border: 1px solid rgba(20, 184, 166, 0.35); }
+    .ramadhan-pill { font-size: 0.74rem; padding: 3px 9px; border-radius: 999px; background: rgba(192, 132, 252, 0.18); color: var(--purple); border: 1px solid rgba(192, 132, 252, 0.4); display: none; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    select, input, button, a.btn-link {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 11px;
-      font-size: 0.86rem;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
+    select, input, button, a.btn-link { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; font-size: 0.86rem; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
     button, a.btn-link { cursor: pointer; font-weight: 600; transition: opacity 0.15s, background 0.15s; }
     button:hover, a.btn-link:hover { background: var(--card-alt); }
     button:active, a.btn-link:active { opacity: 0.8; }
-
     .btn-accent { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
     .btn-accent:hover { background: var(--accent); opacity: 0.92; }
     .btn-green { background: rgba(52, 211, 153, 0.18); color: var(--green); border-color: rgba(52, 211, 153, 0.4); }
     .btn-amber { background: rgba(251, 191, 36, 0.18); color: var(--amber); border-color: rgba(251, 191, 36, 0.4); }
     .btn-purple { background: rgba(192, 132, 252, 0.18); color: var(--purple); border-color: rgba(192, 132, 252, 0.4); }
     .btn-danger { background: rgba(248, 113, 113, 0.15); color: var(--red); border-color: rgba(248, 113, 113, 0.35); }
-    
     .btn-lock { background: rgba(148, 163, 184, 0.15); color: var(--muted); border-color: var(--border); }
     .btn-unlock { background: rgba(52, 211, 153, 0.15); color: var(--green); border-color: var(--green); }
-
-    .alert-box {
-      background: rgba(248, 113, 113, 0.14);
-      border: 1px solid rgba(248, 113, 113, 0.4);
-      color: #fecaca;
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      font-size: 0.86rem;
-      display: none;
-    }
+    .alert-box { background: rgba(248, 113, 113, 0.14); border: 1px solid rgba(248, 113, 113, 0.4); color: #fecaca; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.86rem; display: none; }
     .alert-box strong { color: var(--red); }
-
-    .ramadhan-banner {
-      background: rgba(192, 132, 252, 0.12);
-      border: 1px solid rgba(192, 132, 252, 0.35);
-      color: #f3e8ff;
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      font-size: 0.85rem;
-      display: none;
-    }
-
-    .focus-card {
-      background: var(--card);
-      border: 1px solid var(--accent);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 16px;
-      display: none;
-    }
-
-    .focus-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .role-badge {
-      font-size: 0.74rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      margin-left: 6px;
-      font-weight: 700;
-    }
-
+    .ramadhan-banner { background: rgba(192, 132, 252, 0.12); border: 1px solid rgba(192, 132, 252, 0.35); color: #f3e8ff; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.85rem; display: none; }
+    .focus-card { background: var(--card); border: 1px solid var(--accent); border-radius: 12px; padding: 14px; margin-bottom: 16px; display: none; }
+    .focus-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .role-badge { font-size: 0.74rem; padding: 3px 8px; border-radius: 999px; margin-left: 6px; font-weight: 700; }
     .role-hourly { background: rgba(251, 191, 36, 0.18); color: var(--amber); }
     .role-perm { background: rgba(52, 211, 153, 0.16); color: var(--green); }
-
-    .pay-box {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      font-size: 0.88rem;
-    }
-
+    .pay-box { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.88rem; }
     .pay-box input { width: 85px; padding: 6px 8px; }
     .pay-amount { color: var(--green); font-weight: 700; font-size: 1rem; }
-
-    .focus-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 8px;
-    }
-
-    .focus-day {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      cursor: pointer;
-    }
-
+    .focus-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
+    .focus-day { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
     .focus-day .d-name { font-size: 0.75rem; color: var(--muted); }
     .focus-day .d-val { font-weight: 700; margin-top: 3px; font-size: 0.92rem; }
     .focus-day .d-hrs { font-size: 0.78rem; color: var(--green); margin-top: 2px; }
     .focus-day .d-pay { font-size: 0.75rem; color: var(--amber); margin-top: 2px; }
-
-    .table-wrap {
-      overflow-x: auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 18px;
-    }
-
+    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 18px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.83rem; min-width: 820px; }
     th, td { border: 1px solid var(--border); padding: 8px 7px; text-align: center; }
     th { background: rgba(11, 25, 28, 0.65); color: var(--text); font-weight: 600; }
-
     .event-tag { display: block; font-size: 0.7rem; color: var(--amber); font-weight: 700; margin-bottom: 2px; text-transform: uppercase; }
     .staff-col { text-align: left; font-weight: 600; background: var(--card); position: sticky; left: 0; z-index: 2; min-width: 145px; }
     .total-col { background: rgba(11, 25, 28, 0.45); font-weight: 700; color: var(--green); min-width: 95px; }
-
     td.editable { cursor: pointer; transition: background 0.12s; }
     td.editable:hover { background: var(--card-alt); outline: 1px solid var(--accent); }
-    
     body.locked td.editable { cursor: default; }
     body.locked td.editable:hover { background: transparent; outline: none; }
-
     .st-off  { background: rgba(248, 113, 113, 0.14); color: var(--red); font-weight: 700; }
     .st-rest { background: rgba(148, 163, 184, 0.14); color: var(--muted); font-weight: 700; }
     .st-ccl  { background: rgba(251, 191, 36, 0.14); color: var(--amber); font-weight: 700; }
     .st-x    { color: var(--muted); }
     .st-time { color: var(--text); font-weight: 600; }
     .st-ampm { color: var(--accent); font-weight: 700; }
-
     .prog-row td { background: rgba(20, 184, 166, 0.08); color: var(--text); font-size: 0.74rem; line-height: 1.3; }
     .section-title { font-size: 0.95rem; font-weight: 700; color: var(--accent); margin: 14px 0 8px; display: flex; justify-content: space-between; align-items: center; }
     .conflict-cell { background: rgba(248, 113, 113, 0.28) !important; color: #fecaca !important; outline: 1px solid var(--red); }
-
     .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; width: 100%; max-width: 420px; }
     .modal h3 { font-size: 1rem; margin-bottom: 4px; color: var(--accent); }
@@ -240,47 +81,15 @@
     .modal-input { width: 100%; margin-bottom: 12px; font-size: 0.95rem; }
     .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
     .footer-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-top: 10px; }
-
-    .credit-footer {
-      text-align: center;
-      margin-top: 28px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
+    .credit-footer { text-align: center; margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--muted); }
     .credit-footer strong { color: var(--accent); font-style: italic; }
-
-    .qr-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      background: #ffffff;
-      color: #0f172a;
-      padding: 16px;
-      border-radius: 12px;
-      margin-bottom: 12px;
-    }
-
-    .qr-url {
-      word-break: break-all;
-      font-size: 0.76rem;
-      color: var(--muted);
-      background: var(--bg);
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      margin-bottom: 12px;
-    }
-
+    .qr-box { display: flex; flex-direction: column; align-items: center; gap: 10px; background: #ffffff; color: #0f172a; padding: 16px; border-radius: 12px; margin-bottom: 12px; }
+    .qr-url { word-break: break-all; font-size: 0.76rem; color: var(--muted); background: var(--bg); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 12px; }
     .help-content { text-align: left; font-size: 0.85rem; line-height: 1.5; color: var(--text); }
     .help-content h4 { color: var(--accent); margin-top: 12px; margin-bottom: 4px; font-size: 0.9rem; }
     .help-content ul { margin-left: 20px; margin-bottom: 12px; }
     .help-content li { margin-bottom: 4px; }
-
     @page { size: landscape; margin: 8mm; }
-
     @media print {
       body { background: #ffffff !important; color: #111827 !important; padding: 0 !important; max-width: 100% !important; font-size: 9pt !important; }
       .toolbar, .footer-bar, .modal-backdrop, .no-print, #focusCard { display: none !important; }
@@ -412,7 +221,7 @@
           <li><strong>🌙 Ramadhan Mode:</strong> Adds special overnight presets and activates the 4:30am-7am $12/hr rate logic.</li>
           <li><strong>🔄 Pull Cloud:</strong> Downloads the latest saved data from the database (overwrites what's on screen).</li>
           <li><strong>+ Staff:</strong> Adds a new blank row for a new employee.</li>
-          <li><strong>Previous / Next Week:</strong> Moves the calendar by 7 days. "Next Week" downloads a JSON backup and clears the table for a fresh start.</li>
+          <li><strong>Previous / Next Week:</strong> Moves the calendar by 7 days. It automatically copies the current shifts to the new week so you don't have to retype everything.</li>
         </ul>
 
         <h4>⚠️ Auto-checks OFF/REST conflicts</h4>
@@ -1130,7 +939,6 @@
     function cloneNextWeek() {
       if (isLocked) return;
       
-      // Auto export backup
       exportJSON(); 
 
       if (!confirm("Backup downloaded! Advance dates by +7 days? (This will COPY the current shifts so you can edit them).")) {
@@ -1154,49 +962,6 @@
       // SAVE to database immediately
       saveState();
       setSyncPill("Copied to Next Week", true);
-      render();
-    }
-
-      render();
-    }
-
-    function cloneNextWeek() {
-      if (isLocked) return;
-      
-      exportJSON(); 
-
-      if (!confirm("Backup downloaded! Advance dates by +7 days and start with a blank schedule?")) {
-        return;
-      }
-
-      // Save current week to local memory
-      let localCache = JSON.parse(localStorage.getItem("roster_history_cache")) || {};
-      localCache[getWeekId()] = roster; 
-      localStorage.setItem("roster_history_cache", JSON.stringify(localCache));
-
-      // Move dates forward
-      const yr = roster.year || 2026;
-      roster.days.forEach(d => {
-        const [m, day] = d.date.split("/").map(Number);
-        const dt = new Date(yr, m - 1, day + 7);
-        roster.year = dt.getFullYear();
-        d.date = `${dt.getMonth() + 1}/${dt.getDate()}`;
-        d.day = DAY_NAMES[dt.getDay()];
-        d.short = DAY_SHORTS[dt.getDay()];
-        d.event = "";
-        d.prog = "";
-      });
-
-      // Wipe the table blank
-      roster.staff.forEach(person => {
-        person.shifts = ["", "", "", "", "", "", ""];
-      });
-      
-      ["AM", "PM"].forEach(slot => {
-        roster.dutyOfficer[slot] = ["", "", "", "", "", "", ""];
-      });
-
-      setSyncPill("New Blank Week", true);
       render();
     }
 
