@@ -502,11 +502,25 @@
       document.getElementById(id).addEventListener("input", updatePreview);
     });
 
-    function to24hTime(hStr, mStr, meridiem) {
-      let h = parseInt(hStr, 10);
-      const m = mStr ? parseInt(mStr, 10) : 0;
+    function parseTimeToken(numStr, minStr, meridiem) {
+      let h = 0;
+      let m = 0;
+
+      if (minStr !== undefined) {
+        h = parseInt(numStr, 10);
+        m = parseInt(minStr, 10);
+      } else if (numStr.length <= 2) {
+        h = parseInt(numStr, 10);
+        m = 0;
+      } else {
+        h = parseInt(numStr.slice(0, -2), 10);
+        m = parseInt(numStr.slice(-2), 10);
+      }
+
       if (meridiem === "PM" && h < 12) h += 12;
       if (meridiem === "AM" && h === 12) h = 0;
+
+      if (h < 0 || h > 23 || m < 0 || m > 59) return null;
       return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     }
 
@@ -517,7 +531,7 @@
       if (["OFF", "REST", "CCL", "X", "-", "MC"].includes(upper)) return [];
 
       const parts = raw.split(/[\/,]+/).map(p => p.trim()).filter(Boolean);
-      const rangeRegex = /(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?\s*-\s*(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?/i;
+      const rangeRegex = /(\d{1,4})(?::(\d{2}))?\s*(AM|PM)?\s*-\s*(\d{1,4})(?::(\d{2}))?\s*(AM|PM)?/i;
       const results = [];
 
       parts.forEach((part, idx) => {
@@ -529,8 +543,10 @@
         if (!startMeridiem && endMeridiem) startMeridiem = endMeridiem;
         if (!endMeridiem && startMeridiem) endMeridiem = startMeridiem;
 
-        const start = to24hTime(match[1], match[2], startMeridiem || "AM");
-        const end = to24hTime(match[4], match[5], endMeridiem || "PM");
+        const start = parseTimeToken(match[1], match[2], startMeridiem || "AM");
+        const end = parseTimeToken(match[4], match[5], endMeridiem || "PM");
+        if (!start || !end) return;
+
         const startHour = parseInt(start.slice(0, 2), 10);
         const type = startHour < 12 ? "Morning" : (startHour < 17 ? "Adhoc" : "Evening");
 
