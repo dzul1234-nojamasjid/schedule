@@ -116,7 +116,7 @@
         <span class="sync-pill no-print" id="syncStatus">🔒 View Only</span>
         <span class="ramadhan-pill" id="ramadhanBadge">🌙 Ramadhan Mode</span>
       </h1>
-      <div class="sub-caption">Live Team Schedule • Duty Officer & Hourly Pay Tracker</div>
+      <div class="sub-caption">Live Team Schedule • Duty Officer & Hourly Shift Tracker</div>
     </div>
     <div class="toolbar">
       <select id="staffFilter" onchange="render()"></select>
@@ -141,9 +141,7 @@
     </div>
   </header>
 
-  <div id="ramadhanBanner" class="ramadhan-banner">
-    <strong>🌙 Ramadhan Night & Suhoor Planning Active:</strong> Overnight ranges (such as <code>9PM-4AM</code> or <code>10PM-6AM</code>) are calculated across midnight automatically, and any hours between <strong>04:30 – 07:00</strong> use the <strong>$12/hr</strong> rate for hourly staff.
-  </div>
+  <div id="ramadhanBanner" class="ramadhan-banner"></div>
 
   <div id="weekNotice" class="info-box"></div>
   <div id="conflictBanner" class="alert-box"></div>
@@ -215,11 +213,11 @@
         <ul>
           <li><strong>← Prev / Next Week →:</strong> Switch between weeks stored in Supabase.</li>
           <li><strong>🔄 Sync Now:</strong> Pulls latest edits made in Supabase or by admin.</li>
-          <li><strong>Staff Filter:</strong> Pick a staff member to see weekly hours and estimated hourly pay.</li>
+          <li><strong>Staff Filter:</strong> Pick a staff member to see weekly shifts, hours, and hourly badge.</li>
         </ul>
         <h4>🔒 For Admin (Unlocked Mode)</h4>
         <ul>
-          <li><strong>Unlock to Edit:</strong> Click 🔒 and enter your PIN to edit cells and sync to Supabase.</li>
+          <li><strong>Unlock to Edit:</strong> Click 🔒 and enter your PIN to edit cells, view/edit hourly rates, and sync to Supabase.</li>
           <li><strong>Split Shifts & Notes:</strong> Supports ranges like <code>8AM - 11AM / 530PM - 1030PM</code> and text notes like <code>MC</code> or <code>OUTREACH</code>.</li>
           <li><strong>📋 Copy to Next Week:</strong> Advances dates by +7 days and saves a copy to Supabase.</li>
           <li><strong>📊 Export CSV:</strong> Downloads the current week as a spreadsheet-friendly CSV file.</li>
@@ -429,7 +427,14 @@
 
     function applyRamadhanUI() {
       document.getElementById("ramadhanBadge").style.display = ramadhanMode ? "inline-block" : "none";
-      document.getElementById("ramadhanBanner").style.display = ramadhanMode ? "block" : "none";
+      const banner = document.getElementById("ramadhanBanner");
+      banner.style.display = ramadhanMode ? "block" : "none";
+      if (ramadhanMode) {
+        const rateHint = isLocked
+          ? `the dawn window rate for hourly staff.`
+          : `the <strong>$${DAWN_WINDOW_RATE}/hr</strong> rate for hourly staff.`;
+        banner.innerHTML = `<strong>🌙 Ramadhan Night & Suhoor Planning Active:</strong> Overnight ranges (such as <code>9PM-4AM</code> or <code>10PM-6AM</code>) are calculated across midnight automatically, and any hours between <strong>04:30 – 07:00</strong> use ${rateHint}`;
+      }
     }
 
     function toggleRamadhanMode() {
@@ -470,7 +475,7 @@
     }
 
     function hydrateWeekFromRows(weekStart, dbDays, dbShifts) {
-      const [y, m, d] = weekStart.split("-").map(Number);
+      const [y] = weekStart.split("-").map(Number);
       const base = buildBlankWeek(weekStart);
 
       const dayMap = new Map((dbDays || []).map(row => [row.shift_date, row]));
@@ -587,7 +592,6 @@
       }
     }
 
-    // Parses one or multiple time ranges inside a cell (e.g. "8AM - 11AM / 530PM - 1030PM")
     function parseShiftBreakdown(text) {
       if (!text) return { hours: 0, normalHours: 0, dawnHours: 0 };
       const clean = String(text).trim().toUpperCase();
@@ -729,20 +733,22 @@
             <div class="d-name">${d.short} ${d.date}</div>
             <div class="d-val">${val}</div>
             <div class="d-hrs">${hrs > 0 ? hrs.toFixed(2) + " hrs" : "&nbsp;"}</div>
-            <div class="d-pay">${hourly && dayPay > 0 ? "$" + dayPay.toFixed(2) : "&nbsp;"}</div>
+            <div class="d-pay">${!isLocked && hourly && dayPay > 0 ? "$" + dayPay.toFixed(2) : "&nbsp;"}</div>
           </div>
         `;
       }).join("");
 
       const badgeHtml = hourly
-        ? `<span class="role-badge role-hourly">Hourly ($${rate}/hr · $12/hr 4:30–7am)</span>`
+        ? (isLocked
+            ? `<span class="role-badge role-hourly">Hourly</span>`
+            : `<span class="role-badge role-hourly">Hourly ($${rate}/hr · $${DAWN_WINDOW_RATE}/hr 4:30–7am)</span>`)
         : `<span class="role-badge role-perm">Permanent Staff</span>`;
 
-      const paySectionHtml = hourly ? `
+      const paySectionHtml = (!isLocked && hourly) ? `
         <div class="pay-box">
           <label for="rateInput">Standard Rate ($/hr):</label>
-          <input type="number" id="rateInput" step="0.5" min="0" value="${rate}" ${isLocked ? 'disabled' : ''} />
-          <span style="color:var(--muted); font-size:0.82rem;">4:30am–7:00am = <strong>$12/hr</strong></span>
+          <input type="number" id="rateInput" step="0.5" min="0" value="${rate}" />
+          <span style="color:var(--muted); font-size:0.82rem;">4:30am–7:00am = <strong>$${DAWN_WINDOW_RATE}/hr</strong></span>
           <span>Est. Weekly Pay: <span class="pay-amount" id="estPayDisplay">$${totalPay.toFixed(2)}</span></span>
         </div>
       ` : "";
@@ -805,7 +811,7 @@
       });
       if (totalHrs > 0) {
         lines.push(`Total: ${totalHrs.toFixed(2)} hrs`);
-        if (hourly && totalPay > 0) lines.push(`Est. Pay: $${totalPay.toFixed(2)}`);
+        if (!isLocked && hourly && totalPay > 0) lines.push(`Est. Pay: $${totalPay.toFixed(2)}`);
       }
       navigator.clipboard.writeText(lines.join("\n")).then(() => alert("Copied schedule to clipboard!"));
     }
@@ -987,12 +993,12 @@
       if (isLocked) return;
       if (!confirm("Copy current shifts to Next Week (+7 days) and save to Supabase?")) return;
       const nextStart = offsetIsoWeek(getWeekId(), 7);
-      const [ny, nm, nd] = nextStart.split("-").map(Number);
+      const [ny] = nextStart.split("-").map(Number);
 
       roster.weekStart = nextStart;
       roster.year = ny;
       roster.days.forEach((d, i) => {
-        const dt = new Date(ny, nm - 1, nd + i);
+        const dt = new Date(ny, Number(nextStart.split("-")[1]) - 1, Number(nextStart.split("-")[2]) + i);
         d.isoDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
         d.date = `${dt.getMonth() + 1}/${dt.getDate()}`;
         d.day = DAY_NAMES[dt.getDay()];
@@ -1056,7 +1062,7 @@
           const data = JSON.parse(ev.target.result);
           if (Array.isArray(data.days) && Array.isArray(data.staff)) {
             const weekStart = data.weekStart || toIsoDate(data.days[0].date, data.year || 2026);
-            const [y, m, d] = weekStart.split("-").map(Number);
+            const [y] = weekStart.split("-").map(Number);
             const normalized = buildBlankWeek(weekStart);
             normalized.year = y;
             data.days.slice(0, 7).forEach((oldDay, i) => {
